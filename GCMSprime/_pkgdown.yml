@@ -39,7 +39,7 @@ navbar:
       menu:
         - text: GC/MS deconvolution for single samples
           href: articles/gcms-deconvolution.html
-        - text: GC/MS deconvolution for multiple samples
+        - text: GC/MS deconvolution for large multi-sample batches
           href: articles/multisample.html
         - text: Spectral library import
           href: articles/spectral-libraries.html

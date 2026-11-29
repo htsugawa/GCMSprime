@@ -8,8 +8,8 @@
   Separate overlapping compounds into log-concave elution profiles and
   full mass spectra.
 
-- [GC/MS deconvolution for multiple
-  samples](https://tomwenseleers.github.io/GCMSprime/articles/multisample.md):
+- [GC/MS deconvolution for large multi-sample
+  batches](https://tomwenseleers.github.io/GCMSprime/articles/multisample.md):
 
   Analyze sample directories with alkane calibration, shared spectra and
   sample-specific compound areas.

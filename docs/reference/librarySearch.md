@@ -181,9 +181,11 @@ nested fitting.
 
 ## References
 
+Kim, S. et al. (2012). Bioinformatics 28, 1158–1163.
+doi:10.1093/bioinformatics/bts083.
+
 Stein, S. E. and Scott, D. R. (1994). J. Am. Soc. Mass Spectrom. 5,
-859–866. doi:10.1016/1044-0305(94)87009-8. Kim, S. et al. (2012).
-Bioinformatics 28, 1158–1163. doi:10.1093/bioinformatics/bts083.
+859–866. doi:10.1016/1044-0305(94)87009-8.
 
 ## Examples
 

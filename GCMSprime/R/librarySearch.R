@@ -157,10 +157,12 @@ search_matrix <- function(library,con,ids,mass) {
 #'   References are restricted to mass bins actually acquired for the query.
 #'   Spectra are streamed from SQLite in bounded batches. Native OpenMP workers
 #'   compare queries independently with deterministic ranking and no nested fitting.
-#' @references Stein, S. E. and Scott, D. R. (1994). J. Am. Soc. Mass Spectrom.
-#'   5, 859--866. doi:10.1016/1044-0305(94)87009-8.
+#' @references
 #'   Kim, S. et al. (2012). Bioinformatics 28, 1158--1163.
 #'   doi:10.1093/bioinformatics/bts083.
+#'
+#'   Stein, S. E. and Scott, D. R. (1994). J. Am. Soc. Mass Spectrom.
+#'   5, 859--866. doi:10.1016/1044-0305(94)87009-8.
 #' @examples
 #' f <- tempfile(fileext=".msp")
 #' writeLines(c("Name: compound A", "RI_DB5: 1000", "Num Peaks: 3",

@@ -125,9 +125,14 @@ ri_predict_width <- function(object,time) {
 #'   min_alkane_fraction and width_quantile. The returned anchor table includes
 #'   the molecular-ion evidence and calibration residuals for inspection.
 #'   Explicit anchors bypass automatic assignment and use their supplied timing.
-#' @references van den Dool, H. and Kratz, P. D. (1963), J. Chromatogr. 11,
-#'   463--471, doi:10.1016/S0021-9673(01)80947-X.
-#'   <https://webbook.nist.gov/chemistry/gc-ri/>
+#' @references
+#'   National Institute of Standards and Technology. NIST Chemistry WebBook,
+#'   gas chromatographic retention data. \url{https://webbook.nist.gov/chemistry/gc-ri/}.
+#'
+#'   van den Dool, H. and Kratz, P. D. (1963). A generalization of the retention
+#'   index system including linear temperature programmed gas-liquid partition
+#'   chromatography. Journal of Chromatography 11, 463--471.
+#'   \doi{10.1016/S0021-9673(01)80947-X}.
 #' @examples
 #' a <- data.frame(carbon=8:15, retention_time=c(3,4,5.2,6.7,8.5,10.6,13,15.7))
 #' cal <- calibrateRI(anchors=a)

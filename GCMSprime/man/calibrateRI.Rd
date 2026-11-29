@@ -91,7 +91,11 @@ predict(cal, c(5,10))
 cal
 }
 \references{
-van den Dool, H. and Kratz, P. D. (1963), J. Chromatogr. 11,
-  463--471, doi:10.1016/S0021-9673(01)80947-X.
-  <https://webbook.nist.gov/chemistry/gc-ri/>
+National Institute of Standards and Technology. NIST Chemistry WebBook,
+gas chromatographic retention data. \url{https://webbook.nist.gov/chemistry/gc-ri/}.
+
+van den Dool, H. and Kratz, P. D. (1963). A generalization of the retention
+index system including linear temperature programmed gas-liquid partition
+chromatography. Journal of Chromatography 11, 463--471.
+\doi{10.1016/S0021-9673(01)80947-X}.
 }
