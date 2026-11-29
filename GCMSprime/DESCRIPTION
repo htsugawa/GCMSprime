@@ -1,8 +1,8 @@
 Package: GCMSprime
 Type: Package
 Title: Scalable and Automated GC–MS Deconvolution, Quantification, and Spectral Library Search in R
-Version: 0.1.0.9014
-Date: 2026-11-26
+Version: 0.1.0.9015
+Date: 2026-11-29
 Authors@R: c(
     person("Tom", "Wenseleers", role = c("aut", "cre"),
            email = "tom.wenseleers@kuleuven.be"),
@@ -12,7 +12,7 @@ Description: Chromatogram deconvolution, compound spectra, integrated areas and 
 License: GPL (>= 2)
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: Rcpp, parallel, logconNMF (>= 0.1.0.9013), L0glm (>= 0.2.0.9007), Matrix, methods, stats, graphics, grDevices, utils
+Imports: Rcpp, fastcluster, parallel, logconNMF (>= 0.1.0.9016), L0glm (>= 0.2.0.9007), Matrix, methods, stats, graphics, grDevices, utils
 Suggests: testthat (>= 3.0.0), knitr, rmarkdown, pkgdown, mgcv, ncdf4, openxlsx, DBI, RSQLite, jsonlite
 URL: https://tomwenseleers.github.io/GCMSprime/, https://github.com/tomwenseleers/GCMSprime
 BugReports: https://github.com/tomwenseleers/GCMSprime/issues

@@ -1,3 +1,7 @@
+# GCMSprime 0.1.0.9015
+
+- Batch deconvolution constructs the pooled PSF dictionary from per-sample files and uses disk-backed original-ion fitting and rank search in logconNMF.
+
 # GCMSprime 0.1.0.9014
 
 - The shared benchmark compares seven workflows on 16 full chromatograms with 1,000 compounds, including ten shark-fin acids. Timings are reported in seconds per sample.

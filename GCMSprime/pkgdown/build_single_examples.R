@@ -9,7 +9,7 @@ if (!requireNamespace("pkgload", quietly = TRUE)) {
 }
 
 args <- commandArgs(trailingOnly = TRUE)
-repetitions <- if (length(args)) as.integer(args[[1L]]) else 3L
+repetitions <- if (length(args)) as.integer(args[[1L]]) else 1L
 if (length(repetitions) != 1L || is.na(repetitions) || repetitions < 1L) {
   stop("The timing repetition count must be a positive integer.", call. = FALSE)
 }

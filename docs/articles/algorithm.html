@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9015</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -703,9 +703,11 @@ executable calls and annotated exports.</p>
 conditional count workflow, file import and noise estimation divide it
 among independent CDFs. The grouped PSF regressions choose the number of
 sample workers using available memory, unless the caller sets
-<code>batch$workers</code>. A joint fit then shares original-ion counts
-in memory and uses the core budget for the profile, background and
-shared-spectrum updates described above. Each sample retains its own
+<code>batch$workers</code>. The joint fit reads disk-backed ion counts
+and fitted means in parallel. Profile updates revisit local scan
+intervals. Pooled spectrum and background updates read blocks of ions
+across samples. The local rank search uses the same files and evaluates
+changes against the original-ion criterion. Each sample retains its own
 time grid, PSF and noise calibration.</p>
 <div class="section level3">
 <h3 id="disk-backed-refinement-in-the-general-identity-link-solver">Disk-backed refinement in the general identity-link solver<a class="anchor" aria-label="anchor" href="#disk-backed-refinement-in-the-general-identity-link-solver"></a>

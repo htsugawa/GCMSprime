@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9015</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -105,7 +105,7 @@ acquisition clock allows a smooth retention shift of up to 2.93 seconds
 between the first and last injections and approximately 2% variation in
 scan spacing.</p>
 <p>GCMSprime, using simultaneous logconNMF, <strong>recovered the true
-rank of 1,000 exactly</strong> in <strong>35.95 seconds per
+rank of 1,000 exactly</strong> in <strong>29.03 seconds per
 sample</strong>. It recovered <strong>8,000 of 8,000</strong> compound
 occurrences and made <strong>no false-positive calls</strong>. The
 recovered peaks included <strong>80 of the 80 acid occurrences</strong>.
@@ -135,7 +135,7 @@ factorisation rank.</p>
 <tbody>
 <tr class="odd">
 <td>GCMSprime</td>
-<td align="right">35.95</td>
+<td align="right">29.03</td>
 <td align="right"><strong>1,000 (exact)</strong></td>
 <td align="right">8,000 (100%)</td>
 <td align="right">0</td>
@@ -203,7 +203,7 @@ generating compounds across all eight positive samples per compound. For
 MSHub, the correctly matched sample occurrences belonged to 1,072 of its
 1,414 native components. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv" class="external-link">Occurrence-to-factor
 assignments</a>.</p>
-<p>Each program ran once, in sequence, on the same 64 GB Windows laptop
+<p>Each program was timed in isolation on the same 64 GB Windows laptop
 with eight physical cores and 16 logical processors. Seconds per sample
 means wall time divided by 16 for the whole batch. The comparison
 includes any required input conversion or staging and the program’s
@@ -232,9 +232,9 @@ timing for these files and this machine.</p>
 <tbody>
 <tr class="odd">
 <td>GCMSprime</td>
-<td align="right">35.95</td>
+<td align="right">29.03</td>
 <td align="right">—</td>
-<td align="right">36.40</td>
+<td align="right">29.51</td>
 </tr>
 <tr class="even">
 <td>MS-DIAL</td>
@@ -311,10 +311,9 @@ used a 2.6-second FWHM and a signal-to-noise threshold of 1.5. CAMERA
 grouped peaks by FWHM with <code>perfwhm = 0.8</code> and required four
 ions. AMDIS used <code>PEAKWIDTH = 16</code>, <code>SENSIT = 60</code>,
 <code>RESOLUTION = 0</code> and <code>PEAKSHAPE = 0</code>. MSHub used
-its standalone deconvolution workflow. The simulation and CDF writer ran
-with logconNMF and GCMSprime 0.1.0.9012. Their generating functions,
-reference spectra and empirical background were checked against the
-versions used for fitting (0.1.0.9013).</p>
+its standalone deconvolution workflow. The original CDFs were generated
+with logconNMF and GCMSprime 0.1.0.9012. The disk-backed fit used
+GCMSprime 0.1.0.9015 and logconNMF 0.1.0.9016 on those same files.</p>
 <p>Each recovered spectrum competes against all 1,000 references,
 including compounds absent from that sample. A true positive requires a
 reciprocal best match with spectral cosine ≥0.70, within ±30 simulated
@@ -948,9 +947,9 @@ verified their identities across all 8,000 occurrences.</p>
 <h3 id="measured-scalability">Measured scalability<a class="anchor" aria-label="anchor" href="#measured-scalability"></a>
 </h3>
 <p>The 16 full chromatograms each contained 10,000 scans and 550 ion
-channels. The joint analysis took <strong>35.95 seconds per
+channels. The joint analysis took <strong>29.03 seconds per
 sample</strong> on a 64 GB laptop with eight physical cores and 16
-logical processors. Its sampled peak working set was <strong>6.8
+logical processors. Its sampled peak working set was <strong>6.77
 GiB</strong>. Initial PSF regressions ran in parallel across samples.
 The joint fit restricted profile updates to local retention windows,
 shared each compound’s spectrum across samples and used OpenMP across

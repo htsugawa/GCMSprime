@@ -132,8 +132,8 @@ used in the plotted comparison, so the table and figures below use the
 explicit Gaussian PSFs in `fit1` and `fit2` above. Automatic calibration
 is available through the calls in this section.
 
-The table reports the median elapsed time across three complete
-CDF-to-MSP fits on the [benchmark
+The table reports one elapsed time per complete CDF-to-MSP fit on the
+[benchmark
 workstation](https://tomwenseleers.github.io/L0glm/articles/performance.html#reproduce-and-extend),
 using a clean optimized source build, grouped PSF initialization and
 conditional original-channel updates, eight OpenMP threads and one BLAS
@@ -142,8 +142,8 @@ original-channel completion and MSP export.
 
 | Dataset | Scans | Mass channels | Components | Seconds | Quasi-GIC | Adjusted weighted R² |
 |:---|---:|---:|---:|---:|---:|---:|
-| `gcmsData1` | 119 | 670 | 6 | 2.63 | 215,547 | 0.98987 |
-| `gcmsData2` | 1,764 | 518 | 36 | 32.77 | 1,010,182 | 0.99482 |
+| `gcmsData1` | 119 | 670 | 6 | 2.37 | 215,547 | 0.98987 |
+| `gcmsData2` | 1,764 | 518 | 36 | 31.25 | 1,010,182 | 0.99482 |
 
 Weighted R² uses weights `1/pmax(fitted_mean, 0.1)` and a separate
 weighted mean for each mass channel. Its adjustment is conditional on

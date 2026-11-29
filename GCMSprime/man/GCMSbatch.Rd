@@ -81,7 +81,7 @@ If acquisition dates are absent, pass explicit relative sample paths in
 
 \code{batch} supports \code{method="cosine"} or \code{"hellinger"}, \code{align=TRUE},
 \code{coupling=list()} for \code{\link[logconNMF:logconNMF]{logconNMF::logconNMF()}} controls, \code{sample_order=NULL},
-\code{exposure=NULL}, \code{resume=FALSE}, \code{plots=FALSE}, \code{workers=NULL} and \code{cache=TRUE}.
+\code{exposure=NULL}, \code{resume=FALSE}, \code{plots=FALSE}, \code{workers=NULL} and optional \code{cache}.
 \code{workers} controls simultaneous file imports and sample-level PSF fits.
 For a local rank search on count data use \code{batch=list(coupling=list(penalty_search=TRUE))}.
 The search refits overlapping peaks on the original scans and ion channels.
@@ -89,9 +89,9 @@ For a more extensive search, pass \code{refinement_sweeps=100L},
 \code{penalty_search=TRUE} and \code{alternative_X=TRUE} in \code{batch$coupling}.
 The fit compares the resulting candidates on the original ion data at the original penalty.
 The joint count solver uses the total \code{ncores} budget after those stages.
-With the general solver, \code{cache} controls aggregate and original-data caches.
-The conditional solver holds original observations and means in memory for
-joint factor updates and releases its PSF workers before this stage.
+The joint fit uses disk-backed observations by default. Count-model updates
+read local scan intervals or ion blocks and write fitted means to scratch files.
+The general solver can optionally cache aggregates with \code{cache=TRUE}.
 \code{exposure} may be a positive
 scalar, a list with one scan-wise vector per acquisition-ordered sample, or
 a function of a sample's metadata and time vector. The default preserves
@@ -124,7 +124,7 @@ and \code{experiment.xlsx} with samples, compounds, areas and packed spectra.
 The returned object stores file paths, tables and common spectra. Automatic
 worker allocation for conditional PSF regressions accounts for memory.
 Set \code{batch=list(workers=4L)} to cap sample-level concurrency explicitly.
-For a disk-backed joint fit use \code{batch=list(workers=1L, cache=FALSE)}.
+Use \code{batch=list(workers=1L)} to process PSF starts one sample at a time.
 \code{control$initial_solver} and \code{control$initial_fallback} apply to every
 independent sample initialization, just as for a single chromatogram.
 The solver's \code{max.memory} bounds its Gram/factor workspace, not total RAM;

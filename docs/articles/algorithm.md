@@ -585,9 +585,11 @@ Directory analyses use one total core budget. For the default
 conditional count workflow, file import and noise estimation divide it
 among independent CDFs. The grouped PSF regressions choose the number of
 sample workers using available memory, unless the caller sets
-`batch$workers`. A joint fit then shares original-ion counts in memory
-and uses the core budget for the profile, background and shared-spectrum
-updates described above. Each sample retains its own time grid, PSF and
+`batch$workers`. The joint fit reads disk-backed ion counts and fitted
+means in parallel. Profile updates revisit local scan intervals. Pooled
+spectrum and background updates read blocks of ions across samples. The
+local rank search uses the same files and evaluates changes against the
+original-ion criterion. Each sample retains its own time grid, PSF and
 noise calibration.
 
 ### Disk-backed refinement in the general identity-link solver

@@ -106,7 +106,7 @@ paths in `batch=list(sample_order=...)`.
 `coupling=list()` for
 [`logconNMF::logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.html)
 controls, `sample_order=NULL`, `exposure=NULL`, `resume=FALSE`,
-`plots=FALSE`, `workers=NULL` and `cache=TRUE`. `workers` controls
+`plots=FALSE`, `workers=NULL` and optional `cache`. `workers` controls
 simultaneous file imports and sample-level PSF fits. For a local rank
 search on count data use
 `batch=list(coupling=list(penalty_search=TRUE))`. The search refits
@@ -115,14 +115,14 @@ extensive search, pass `refinement_sweeps=100L`, `penalty_search=TRUE`
 and `alternative_X=TRUE` in `batch$coupling`. The fit compares the
 resulting candidates on the original ion data at the original penalty.
 The joint count solver uses the total `ncores` budget after those
-stages. With the general solver, `cache` controls aggregate and
-original-data caches. The conditional solver holds original observations
-and means in memory for joint factor updates and releases its PSF
-workers before this stage. `exposure` may be a positive scalar, a list
-with one scan-wise vector per acquisition-ordered sample, or a function
-of a sample's metadata and time vector. The default preserves vendor
-intensities. Known integration durations are appropriate when the data
-are integrated ion counts. Sequential full-scan mass spectrometers
+stages. The joint fit uses disk-backed observations by default.
+Count-model updates read local scan intervals or ion blocks and write
+fitted means to scratch files. The general solver can optionally cache
+aggregates with `cache=TRUE`. `exposure` may be a positive scalar, a
+list with one scan-wise vector per acquisition-ordered sample, or a
+function of a sample's metadata and time vector. The default preserves
+vendor intensities. Known integration durations are appropriate when the
+data are integrated ion counts. Sequential full-scan mass spectrometers
 allocate acquisition time over m/z; exported peak counts and retained
 traces do not identify the per-mass dwell time. No automatic division by
 the number of exported channels is applied.
@@ -152,8 +152,8 @@ packed spectra. `batch=list(plots=TRUE)` also writes each sample's trace
 and heatmap PDFs. The returned object stores file paths, tables and
 common spectra. Automatic worker allocation for conditional PSF
 regressions accounts for memory. Set `batch=list(workers=4L)` to cap
-sample-level concurrency explicitly. For a disk-backed joint fit use
-`batch=list(workers=1L, cache=FALSE)`. `control$initial_solver` and
+sample-level concurrency explicitly. Use `batch=list(workers=1L)` to
+process PSF starts one sample at a time. `control$initial_solver` and
 `control$initial_fallback` apply to every independent sample
 initialization, just as for a single chromatogram. The solver's
 `max.memory` bounds its Gram/factor workspace, not total RAM; each

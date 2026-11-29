@@ -70,7 +70,7 @@ shift of up to 2.93 seconds between the first and last injections and
 approximately 2% variation in scan spacing.
 
 GCMSprime, using simultaneous logconNMF, **recovered the true rank of
-1,000 exactly** in **35.95 seconds per sample**. It recovered **8,000 of
+1,000 exactly** in **29.03 seconds per sample**. It recovered **8,000 of
 8,000** compound occurrences and made **no false-positive calls**. The
 recovered peaks included **80 of the 80 acid occurrences**. MSHub
 returned **1,414 deconvolved components**, 41.4% above the true rank.
@@ -79,7 +79,7 @@ Their outputs do not define a common factorisation rank.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | TP (sensitivity) | FP | FN | Acid TP / 80 |
 |----|---:|---:|---:|---:|---:|---:|
-| GCMSprime | 35.95 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 |
+| GCMSprime | 29.03 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 |
 | MS-DIAL | 16.02 | — | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 |
 | mzmine GC-EI | 6.92 | — | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 |
 | eRah | 25.94 | — | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 |
@@ -99,7 +99,7 @@ the expected number of compounds nor their spectra. The other programs
 used their local GC–EI workflows. The settings and software versions
 accompany the results.
 
-Each program ran once, in sequence, on the same 64 GB Windows laptop
+Each program was timed in isolation on the same 64 GB Windows laptop
 with eight physical cores and 16 logical processors. Seconds per sample
 means wall time divided by 16 for the whole batch. The comparison
 includes any required input conversion or staging and the program’s
@@ -108,9 +108,8 @@ independent PSF standard, the coupled fit and native results export.
 Simulation, common-format result extraction and accuracy scoring are
 outside the timed comparison. One run per program gives a descriptive
 timing for these files and this machine. The observed peak summed
-working set of the GCMSprime process tree was 6.8 GiB, sampled every
-three seconds. The final original-ion GIC was 32,610,830. [Stage times
-per
+working set of the GCMSprime process tree was 6.77 GiB, sampled every
+0.5 seconds. The final original-ion GIC was 32,610,830. [Stage times per
 sample](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv).
 
 Among GCMSprime’s 8,000 matched occurrences, the median absolute
@@ -275,24 +274,24 @@ experiment <- annotateRI(experiment, cal, phase="DB5",
 
 A 26-column spline basis with ion-specific nonnegative coefficients
 allows the background spectrum to change through each chromatogram. The
-fit used four threads per worker and retained **643 shared identities
-and 1,076 occurrences**.
+fit used four threads per worker and retained **642 shared identities
+and 1,077 occurrences**.
 
 | Sample         | Occurrences | Dispersion | Sample quasi-GIC | Adjusted weighted R² |
 |:---------------|------------:|-----------:|-----------------:|---------------------:|
-| 502131900304_a |         549 |     631.78 |       14,310,415 |              0.98416 |
-| 54040014_a     |         527 |     617.21 |       15,068,092 |              0.98345 |
+| 502131900304_a |         549 |     631.78 |       14,331,151 |              0.98415 |
+| 54040014_a     |         528 |     617.21 |       15,129,017 |              0.98334 |
 
-The joint quasi-GIC was **28,467,211**, with each shared spectrum
-charged once. The two beer CDFs took **339.26 s** from input through
-export. Preparation and PSF calibration took 145.32 s, grouped
-regression and joint refinement 186.38 s, and result construction and
-export 6.94 s. RI calibration added 3.11 s and RI annotation and export
-added 4.36 s, bringing the total to **346.73 s** before plotting.
+The joint quasi-GIC was **28,544,609**, with each shared spectrum
+charged once. The two beer CDFs took **314.37 s** from input through
+export. Preparation and PSF calibration took 141.05 s, grouped
+regression and joint refinement 166.28 s, and result construction and
+export 6.60 s. RI calibration added 3.01 s and RI annotation and export
+added 3.57 s, bringing the total to **320.95 s** before plotting.
 
 Using the Agilent NIST records, a ±30 RI window and a minimum spectral
-cosine of 0.85, the two beers yielded **212 and 203 distinct reciprocal
-identifications**. There were 88 and 73 additional forward assignments
+cosine of 0.85, the two beers yielded **209 and 203 distinct reciprocal
+identifications**. There were 90 and 71 additional forward assignments
 to identities already called in the respective samples. These are
 tentative identifications in beers of unknown composition.
 

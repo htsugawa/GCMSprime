@@ -62,16 +62,13 @@ GCMS_pooled_starts <- function(manifest, args, output, precluster, ncores, worke
     stop("precluster must be a positive integer or a channel map.")
   if (is.numeric(k) && k < length(mass)) {
     width <- max(1L, round(common$width_scans/2))
-    summary <- do.call(rbind,lapply(slices,function(x) {
-      y <- readRDS(x$y)
-      rowsum(y,(seq_len(nrow(y))-1L)%/%width)
-    }))
-    groups <- logconNMF::channelGroups(summary,k=k,channels=as.character(mass),ncores=ncores,
-      reserve_unknown=FALSE)
+    groups <- GCMS_stream_groups(slices,width,k,mass,ncores)
   }
   results <- lapply(seq_along(slices),function(i) {
     z <- slices[[i]]
     psf <- estimatePSF(matrix(z$total,ncol=1L),time=z$time,standard=common,method="transfer",ncores=ncores)
+    if (identical(psf$spec$family$family,"quasipoisson") && identical(psf$spec$family$link,"identity"))
+      psf$spec$family <- evalq(stats::quasipoisson("identity"),baseenv())
     width <- max(1,psf$width_scans)
     B <- GCMS_background(z$time,width,args$baseline_df)
     id <- manifest$sample_id[i]
@@ -82,10 +79,38 @@ GCMS_pooled_starts <- function(manifest, args, output, precluster, ncores, worke
       seconds=c(total=0)),class="GCMSdeco")
     path <- file.path(z$d,"fit.rds")
     saveRDS(template,path)
-    desc <- list(y=z$y, time=z$time, X=psf$X, background=B, dispersion=z$spec$dispersion,
+    design_file <- file.path(z$d,"psf-design.rds")
+    saveRDS(list(X=psf$X,background=B), design_file, compress=FALSE)
+    desc <- list(y=z$y, time=z$time, design_file=design_file, dispersion=z$spec$dispersion,
       noise_spec=z$spec, sample_id=id, group=manifest$group[i],
       small_width=width*sqrt(log(100)/log(2))*stats::median(diff(z$time)))
     list(path=path,descriptor=desc,mass=mass,cache_hit=FALSE)
   })
   list(results=results, groups=groups)
+}
+
+
+# The profiled Poisson distances add over rows at fixed global size factors.
+# Ward clustering therefore needs one sample and one ion-by-ion distance
+# triangle in memory, irrespective of the number of chromatograms.
+GCMS_stream_groups <- function(slices,width,k,mass,threads){
+  sizes<-numeric(length(mass))
+  for(x in slices)sizes<-sizes+colSums(readRDS(x$y))
+  live<-which(sizes>0)
+  cluster<-rep.int(as.integer(k),length(mass))
+  count<-min(k,length(live))
+  if(count>1L){
+    dist<-NULL
+    for(x in slices){
+      y<-readRDS(x$y)
+      a<-rowsum(y[,live,drop=FALSE],(seq_len(nrow(y))-1L)%/%width)
+      d<-L0glm::glmDist(a,weights=1,family=poisson("identity"),method="poissondist",
+                         size_fac=sizes[live],nthreads=threads)
+      dist<-if(is.null(dist))d else dist+d
+    }
+    cluster[live]<-stats::cutree(fastcluster::hclust(dist,method="ward.D"),k=count)
+  }else if(length(live))cluster[live]<-1L
+  structure(list(channels=as.character(mass),group=as.integer(cluster),k=as.integer(k),
+      unknown_group=NA_integer_,normalize=FALSE,method="size-adjusted Poisson Ward",version=1L),
+      class="nmf_channel_groups")
 }

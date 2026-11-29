@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9015</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -149,7 +149,7 @@ acquisition clock allows a smooth retention shift of up to 2.93 seconds
 between the first and last injections and approximately 2% variation in
 scan spacing.</p>
 <p>GCMSprime, using simultaneous logconNMF, <strong>recovered the true
-rank of 1,000 exactly</strong> in <strong>35.95 seconds per
+rank of 1,000 exactly</strong> in <strong>29.03 seconds per
 sample</strong>. It recovered <strong>8,000 of 8,000</strong> compound
 occurrences and made <strong>no false-positive calls</strong>. The
 recovered peaks included <strong>80 of the 80 acid occurrences</strong>.
@@ -179,7 +179,7 @@ factorisation rank.</p>
 <tbody>
 <tr class="odd">
 <td>GCMSprime</td>
-<td align="right">35.95</td>
+<td align="right">29.03</td>
 <td align="right"><strong>1,000 (exact)</strong></td>
 <td align="right">8,000 (100%)</td>
 <td align="right">0</td>
@@ -254,7 +254,7 @@ The search compares changes to the original-ion GIC. It receives neither
 the expected number of compounds nor their spectra. The other programs
 used their local GC–EI workflows. The settings and software versions
 accompany the results.</p>
-<p>Each program ran once, in sequence, on the same 64 GB Windows laptop
+<p>Each program was timed in isolation on the same 64 GB Windows laptop
 with eight physical cores and 16 logical processors. Seconds per sample
 means wall time divided by 16 for the whole batch. The comparison
 includes any required input conversion or staging and the program’s
@@ -263,8 +263,8 @@ independent PSF standard, the coupled fit and native results export.
 Simulation, common-format result extraction and accuracy scoring are
 outside the timed comparison. One run per program gives a descriptive
 timing for these files and this machine. The observed peak summed
-working set of the GCMSprime process tree was 6.8 GiB, sampled every
-three seconds. The final original-ion GIC was 32,610,830. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv" class="external-link">Stage
+working set of the GCMSprime process tree was 6.77 GiB, sampled every
+0.5 seconds. The final original-ion GIC was 32,610,830. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv" class="external-link">Stage
 times per sample</a>.</p>
 <p>Among GCMSprime’s 8,000 matched occurrences, the median absolute
 relative area error was <strong>0.095%</strong> and ordinary adjusted R²
@@ -417,8 +417,8 @@ mass channels.</p>
 <span>  xlsx_file<span class="op">=</span><span class="st">"beer_results/experiment.xlsx"</span><span class="op">)</span></span></code></pre></div>
 <p>A 26-column spline basis with ion-specific nonnegative coefficients
 allows the background spectrum to change through each chromatogram. The
-fit used four threads per worker and retained <strong>643 shared
-identities and 1,076 occurrences</strong>.</p>
+fit used four threads per worker and retained <strong>642 shared
+identities and 1,077 occurrences</strong>.</p>
 <table class="table">
 <colgroup>
 <col width="20%">
@@ -439,28 +439,28 @@ identities and 1,076 occurrences</strong>.</p>
 <td align="left">502131900304_a</td>
 <td align="right">549</td>
 <td align="right">631.78</td>
-<td align="right">14,310,415</td>
-<td align="right">0.98416</td>
+<td align="right">14,331,151</td>
+<td align="right">0.98415</td>
 </tr>
 <tr class="even">
 <td align="left">54040014_a</td>
-<td align="right">527</td>
+<td align="right">528</td>
 <td align="right">617.21</td>
-<td align="right">15,068,092</td>
-<td align="right">0.98345</td>
+<td align="right">15,129,017</td>
+<td align="right">0.98334</td>
 </tr>
 </tbody>
 </table>
-<p>The joint quasi-GIC was <strong>28,467,211</strong>, with each shared
-spectrum charged once. The two beer CDFs took <strong>339.26 s</strong>
-from input through export. Preparation and PSF calibration took 145.32
-s, grouped regression and joint refinement 186.38 s, and result
-construction and export 6.94 s. RI calibration added 3.11 s and RI
-annotation and export added 4.36 s, bringing the total to <strong>346.73
+<p>The joint quasi-GIC was <strong>28,544,609</strong>, with each shared
+spectrum charged once. The two beer CDFs took <strong>314.37 s</strong>
+from input through export. Preparation and PSF calibration took 141.05
+s, grouped regression and joint refinement 166.28 s, and result
+construction and export 6.60 s. RI calibration added 3.01 s and RI
+annotation and export added 3.57 s, bringing the total to <strong>320.95
 s</strong> before plotting.</p>
 <p>Using the Agilent NIST records, a ±30 RI window and a minimum
-spectral cosine of 0.85, the two beers yielded <strong>212 and 203
-distinct reciprocal identifications</strong>. There were 88 and 73
+spectral cosine of 0.85, the two beers yielded <strong>209 and 203
+distinct reciprocal identifications</strong>. There were 90 and 71
 additional forward assignments to identities already called in the
 respective samples. These are tentative identifications in beers of
 unknown composition.</p>

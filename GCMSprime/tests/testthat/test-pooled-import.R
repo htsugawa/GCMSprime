@@ -28,3 +28,27 @@ test_that("parallel pooled imports keep scan order and noise estimates", {
     expect_identical(readRDS(two[[i]]$y),readRDS(one[[i]]$y))
   }
 })
+
+
+test_that("streamed Poisson Ward groups equal grouping the full stacked summaries", {
+  set.seed(1309)
+  d <- tempfile()
+  dir.create(d)
+  on.exit(unlink(d, recursive=TRUE))
+  mass <- 41:47
+  ys <- lapply(c(15L, 21L, 13L), function(n) {
+    y <- matrix(rpois(7L*n, rep(1:7, each=n)), n, 7L)
+    y[,4L] <- 0L
+    y
+  })
+  slices <- lapply(seq_along(ys), function(i) {
+    path <- file.path(d,paste0(i,".rds"))
+    saveRDS(ys[[i]],path)
+    list(y=path)
+  })
+  stacked <- do.call(rbind,lapply(ys,function(y) rowsum(y,(seq_len(nrow(y))-1L)%/%3L)))
+  for (k in c(1L,3L,6L)) {
+    expected <- logconNMF::channelGroups(stacked,k,as.character(mass),ncores=1L,reserve_unknown=FALSE)
+    expect_identical(GCMS_stream_groups(slices,3L,k,mass,1L),expected)
+  }
+})

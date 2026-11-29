@@ -81,7 +81,7 @@ GCMS_batch_files <- function(directory,output_dir,sample_order=NULL,alkanes_file
 #'
 #' `batch` supports `method="cosine"` or `"hellinger"`, `align=TRUE`,
 #' `coupling=list()` for [logconNMF::logconNMF()] controls, `sample_order=NULL`,
-#' `exposure=NULL`, `resume=FALSE`, `plots=FALSE`, `workers=NULL` and `cache=TRUE`.
+#' `exposure=NULL`, `resume=FALSE`, `plots=FALSE`, `workers=NULL` and optional `cache`.
 #' `workers` controls simultaneous file imports and sample-level PSF fits.
 #' For a local rank search on count data use `batch=list(coupling=list(penalty_search=TRUE))`.
 #' The search refits overlapping peaks on the original scans and ion channels.
@@ -89,9 +89,9 @@ GCMS_batch_files <- function(directory,output_dir,sample_order=NULL,alkanes_file
 #' `penalty_search=TRUE` and `alternative_X=TRUE` in `batch$coupling`.
 #' The fit compares the resulting candidates on the original ion data at the original penalty.
 #' The joint count solver uses the total `ncores` budget after those stages.
-#' With the general solver, `cache` controls aggregate and original-data caches.
-#' The conditional solver holds original observations and means in memory for
-#' joint factor updates and releases its PSF workers before this stage.
+#' The joint fit uses disk-backed observations by default. Count-model updates
+#' read local scan intervals or ion blocks and write fitted means to scratch files.
+#' The general solver can optionally cache aggregates with `cache=TRUE`.
 #' `exposure` may be a positive
 #' scalar, a list with one scan-wise vector per acquisition-ordered sample, or
 #' a function of a sample's metadata and time vector. The default preserves
@@ -124,7 +124,7 @@ GCMS_batch_files <- function(directory,output_dir,sample_order=NULL,alkanes_file
 #' The returned object stores file paths, tables and common spectra. Automatic
 #' worker allocation for conditional PSF regressions accounts for memory.
 #' Set `batch=list(workers=4L)` to cap sample-level concurrency explicitly.
-#' For a disk-backed joint fit use `batch=list(workers=1L, cache=FALSE)`.
+#' Use `batch=list(workers=1L)` to process PSF starts one sample at a time.
 #' `control$initial_solver` and `control$initial_fallback` apply to every
 #' independent sample initialization, just as for a single chromatogram.
 #' The solver's `max.memory` bounds its Gram/factor workspace, not total RAM;
@@ -160,9 +160,10 @@ GCMSdeco_directory <- function(cdf_file,msp_file=NULL,family,lambda,nwindows,
       !grepl("[.]msp$",msp_file,ignore.case=TRUE)))stop("msp_file must end in .msp.")
   if(!is.null(xlsx_file))GCMS_xlsx_path(xlsx_file)
   defaults<-list(method="cosine",align=TRUE,coupling=list(),sample_order=NULL,
-    exposure=NULL,resume=FALSE,plots=FALSE,workers=NULL,cache=TRUE)
+    exposure=NULL,resume=FALSE,plots=FALSE,workers=NULL,cache=FALSE)
   if(!is.list(batch)||length(batch)&&(is.null(names(batch))||anyDuplicated(names(batch))||
       length(setdiff(names(batch),names(defaults)))))stop("Use named batch options; see ?GCMSbatch.")
+  cache_set <- "cache" %in% names(batch)
   batch<-utils::modifyList(defaults,batch,keep.null=TRUE);ncores<-GCMS_threads(ncores,logical=TRUE)
   if(!is.logical(coupled)||length(coupled)!=1L||is.na(coupled))stop("coupled must be TRUE or FALSE.")
   if(is.null(output_dir))output_dir<-paste0(normalizePath(cdf_file,winslash="/",mustWork=TRUE),"_GCMSprime")
@@ -190,7 +191,8 @@ GCMSdeco_directory <- function(cdf_file,msp_file=NULL,family,lambda,nwindows,
   dir.create(output_dir,recursive=TRUE,showWarnings=FALSE);output_dir<-normalizePath(output_dir,winslash="/")
   dir.create(file.path(output_dir,"samples"),showWarnings=FALSE)
   family_name <- if(is.character(family)) family[1L] else if(is.list(family)) family$family
-  coupling<-utils::modifyList(list(cache=batch$cache,workers=batch$workers),batch$coupling,keep.null=TRUE)
+  coupling<-utils::modifyList(list(workers=batch$workers),batch$coupling,keep.null=TRUE)
+  if (cache_set && is.null(coupling$cache)) coupling$cache <- batch$cache
   pooled <- coupled && !isFALSE(coupling$cache) && length(family_name)==1L &&
     family_name %in% c("poisson","quasipoisson") && length(unique(manifest$alkanes_file))==1L &&
     (is.null(batch$exposure) || identical(batch$exposure,1)) && !isTRUE(batch$resume) &&
@@ -279,7 +281,7 @@ GCMSdeco_directory <- function(cdf_file,msp_file=NULL,family,lambda,nwindows,
     }
     saveRDS(fit,paths[s])
     # Observations now live in the coupled store; plotting reloads the CDF.
-    unlink(c(descriptors[[s]]$y,descriptors[[s]]$fit,
+    unlink(c(descriptors[[s]]$y,descriptors[[s]]$fit,descriptors[[s]]$design_file,
       if(is.character(descriptors[[s]]$weights))descriptors[[s]]$weights else NULL))
   }
   manifest$fit_file<-paths
