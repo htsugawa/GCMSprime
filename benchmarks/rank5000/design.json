@@ -1,0 +1,13 @@
+{
+  "samples": 100,
+  "scans": 10000,
+  "ions": 550,
+  "compounds": 5000,
+  "appearances_per_compound": 10,
+  "total_occurrences": 50000,
+  "min_per_sample": 452,
+  "max_per_sample": 539,
+  "acid_compounds": 50,
+  "acid_occurrences": 500,
+  "shared_spectra_sha256": "a4772d2aaac7a966f7b928c350504e18a48a20ae7ac45ae2fa84278884f7d694"
+}
