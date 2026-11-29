@@ -8,7 +8,7 @@
 </picture>
 </a>
 
-[Get started](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html) · [Documentation](https://tomwenseleers.github.io/GCMSprime/reference/index.html) · [Algorithm & theory](https://tomwenseleers.github.io/GCMSprime/articles/algorithm.html)
+[Get started](https://tomwenseleers.github.io/GCMSprime/articles/get-started.html) · [Documentation](https://tomwenseleers.github.io/GCMSprime/reference/index.html) · [Algorithm & theory](https://tomwenseleers.github.io/GCMSprime/articles/algorithm.html)
 
 A GC–MS run records mixtures of ions whenever compounds overlap in time.
 GCMSprime separates these signals into elution profiles and full mass spectra,

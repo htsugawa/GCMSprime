@@ -2,6 +2,12 @@
 
 ### Tutorials
 
+- [Getting started with
+  GCMSprime](https://tomwenseleers.github.io/GCMSprime/articles/get-started.md):
+
+  Install GCMSprime, fit a batch of GC–MS chromatograms together and
+  identify the recovered compounds with a spectral library.
+
 - [GC/MS deconvolution for single
   samples](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.md):
 

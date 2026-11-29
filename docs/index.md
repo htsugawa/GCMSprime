@@ -11,7 +11,7 @@ samples or large multisample experiments to separate overlapping peaks,
 with inbuilt spectral library search.
 
 [Get started
-↗](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.md)[Search
+↗](https://tomwenseleers.github.io/GCMSprime/articles/get-started.md)[Search
 spectral
 libraries](https://tomwenseleers.github.io/GCMSprime/articles/library-search.md)
 
@@ -21,7 +21,7 @@ R · Full mass spectra · CDF input · MSP & Excel output
 mass spectra](logo-dark.svg)
 
 [**Deconvolve**Resolve overlapping compounds and recover their
-spectra](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.md)
+spectra](https://tomwenseleers.github.io/GCMSprime/articles/get-started.md)
 [**Quantify**Integrated areas, fitted profiles and complete
 reports](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.md)
 [**Identify**Fast spectral matching with column-specific retention

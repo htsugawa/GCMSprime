@@ -33,7 +33,7 @@ navbar:
   components:
     intro:
       text: Get started
-      href: articles/gcms-deconvolution.html
+      href: articles/get-started.html
     tutorials:
       text: Tutorials
       menu:
@@ -70,7 +70,7 @@ authors:
 
 articles:
   - title: Tutorials
-    contents: [articles/gcms-deconvolution, articles/multisample, articles/spectral-libraries, articles/library-search]
+    contents: [articles/get-started, articles/gcms-deconvolution, articles/multisample, articles/spectral-libraries, articles/library-search]
   - title: Benchmarks
     contents: [articles/benchmarks]
   - title: Algorithm and theory
