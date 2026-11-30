@@ -240,7 +240,8 @@ scoreFullBenchmark <- function(directory, method, output_dir = file.path(directo
   acid_quality <- do.call(rbind, lapply(settings$acid, function(id) {
     q <- subset(fit$matches, truth_id == id)
     finite <- is.finite(q$profile_cosine)
-    data.frame(method, truth_id = id, present = sum(settings$present[id, ]),
+    area_error <- utils::getFromNamespace("peak_area_error_summary", "GCMSbenchmark")(q)
+    data.frame(method, truth_id = id, present = sum(settings$present[id, ]), area_error,
       recovered = nrow(q), mean_matched_profile_cosine = if(any(finite)) mean(q$profile_cosine[finite]) else NA_real_,
       median_area_ratio = if(nrow(q)) median(q$area_estimated/q$area_true, na.rm = TRUE) else NA_real_)
   }))

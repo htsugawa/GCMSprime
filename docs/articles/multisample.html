@@ -246,13 +246,14 @@ aligned feature groups. A dash indicates that the workflow reports no
 common factorisation rank.</p>
 <table class="table">
 <colgroup>
-<col width="11%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
+<col width="9%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
 </colgroup>
 <thead><tr class="header">
 <th>Workflow</th>
@@ -262,6 +263,7 @@ common factorisation rank.</p>
 <th align="right">FP</th>
 <th align="right">FN</th>
 <th align="right">Acid TP / 80</th>
+<th align="right">Median absolute area error, % [P25, P75]</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -272,6 +274,7 @@ common factorisation rank.</p>
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">80 / 80</td>
+<td align="right">0.095 [0.041, 0.197]</td>
 </tr>
 <tr class="even">
 <td>MS-DIAL</td>
@@ -281,6 +284,7 @@ common factorisation rank.</p>
 <td align="right">11,685</td>
 <td align="right">272</td>
 <td align="right">73 / 80</td>
+<td align="right">13.94 [5.86, 26.39]</td>
 </tr>
 <tr class="odd">
 <td>mzmine GC-EI</td>
@@ -290,6 +294,7 @@ common factorisation rank.</p>
 <td align="right">185</td>
 <td align="right">3,798</td>
 <td align="right">29 / 80</td>
+<td align="right">6.41 [2.51, 14.23]</td>
 </tr>
 <tr class="even">
 <td>eRah</td>
@@ -299,6 +304,7 @@ common factorisation rank.</p>
 <td align="right">5,615</td>
 <td align="right">828</td>
 <td align="right">70 / 80</td>
+<td align="right">12.03 [5.62, 25.70]</td>
 </tr>
 <tr class="odd">
 <td>AMDIS</td>
@@ -308,6 +314,7 @@ common factorisation rank.</p>
 <td align="right">9,122</td>
 <td align="right">122</td>
 <td align="right">80 / 80</td>
+<td align="right">20.74 [14.34, 33.82]</td>
 </tr>
 <tr class="even">
 <td>xcms + CAMERA</td>
@@ -317,6 +324,7 @@ common factorisation rank.</p>
 <td align="right">890</td>
 <td align="right">739</td>
 <td align="right">31 / 80</td>
+<td align="right">29.70 [23.15, 38.41]</td>
 </tr>
 <tr class="odd">
 <td>MSHub</td>
@@ -326,9 +334,13 @@ common factorisation rank.</p>
 <td align="right">12,184</td>
 <td align="right">821</td>
 <td align="right">50 / 80</td>
+<td align="right">15.42 [5.96, 35.47]</td>
 </tr>
 </tbody>
 </table>
+<p>For each correctly matched peak we calculated the absolute difference
+between estimated and true area as a percentage of its true area.
+Brackets give the 25th and 75th percentiles across those peaks.</p>
 <p>All seven workflows received the same CDFs. The time for each is one
 full run divided by 16, including required input conversion and native
 analysis. For GCMSprime this included PSF calibration and results
@@ -345,9 +357,9 @@ times</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCM
 and peak memory</a></p>
 <p>The fitted peaks followed the concentration-dependent broadening in
 both peak classes. Across all 8,000 occurrences the median profile
-cosine was <strong>0.999994</strong>, the median absolute relative area
-error was <strong>0.095%</strong> and the adjusted R² for log₁₀ peak
-area was <strong>0.999982</strong>.</p>
+cosine was <strong>0.999994</strong>, the median absolute peak area
+error was <strong>0.095% [0.041%, 0.197%]</strong> and the adjusted R²
+for log₁₀ peak area was <strong>0.999982</strong>.</p>
 <p>To compare whole elution profiles, we chose the EMG compound and the
 acid with the largest total simulated area in their respective classes
 before examining any fit. Solid curves show fitted profiles and dashed
@@ -576,19 +588,24 @@ occurrences</td>
 <td align="right">500 / 500</td>
 </tr>
 <tr class="even">
-<td align="left">Median absolute relative area error, matched peaks /
-matched acids</td>
-<td align="right">0.062% / 0.066%</td>
+<td align="left">Median absolute peak area error, matched peaks (% [P25,
+P75])</td>
+<td align="right">0.062 [0.028, 0.119]</td>
 </tr>
 <tr class="odd">
+<td align="left">Median absolute peak area error, matched acids (% [P25,
+P75])</td>
+<td align="right">0.066 [0.027, 0.133]</td>
+</tr>
+<tr class="even">
 <td align="left">Original-ion quasi-GIC</td>
 <td align="right">243,809,331.9</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Elapsed time per sample / whole batch</td>
 <td align="right">80.15 s / 133.58 min</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Sampled peak process-tree working set</td>
 <td align="right">8.095 GiB</td>
 </tr>

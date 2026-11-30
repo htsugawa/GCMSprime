@@ -182,6 +182,15 @@ area_regression <- function(pairs) {
   list(data=data, fit=fit, adjusted_R2=r2, OLS_adjusted_R2=r2, method=method)
 }
 
+peak_area_error_summary <- function(pairs) {
+  keep <- is.finite(pairs$area_true) & pairs$area_true > 0 &
+    is.finite(pairs$area_estimated) & pairs$area_estimated >= 0
+  error <- 100 * abs(pairs$area_estimated[keep] / pairs$area_true[keep] - 1)
+  q <- stats::quantile(error, c(.50, .25, .75), names = FALSE)
+  data.frame(median_area_error_pct = q[1L], q25_area_error_pct = q[2L],
+             q75_area_error_pct = q[3L])
+}
+
 score_row <- function(method,fit,truth,pairs,n_samples,true_rank) {
   ok <- identical(fit$status,"ok")
   optional <- function(x, default=NA_real_) if (length(x)==1L) x else default
@@ -235,6 +244,7 @@ score_row <- function(method,fit,truth,pairs,n_samples,true_rank) {
     dispersion_estimate=metric_median(fit$dispersion),
     area_pairs=nrow(area_model$data),area_adjusted_R2=area_model$adjusted_R2,
     area_OLS_adjusted_R2=area_model$OLS_adjusted_R2,area_regression=area_model$method,
+    peak_area_error_summary(if (identical(fit$area_kind, "integrated counts")) pairs else pairs[FALSE, ]),
     area_median_error_factor=ratio,
     area_median_scaled_error_factor=exp(metric_median(abs(ar-metric_median(ar))))-1,
     within_compound_area_error_factor=exp(metric_median(fold))-1,

@@ -15,7 +15,17 @@ s <- scoreGCMSbenchmark(x,truth)
 stopifnot(s$summary$TP==2L,s$summary$FP==1L,s$summary$FN==0L,
   s$summary$acid_TP==1L,s$summary$area_median_error_factor==0,
   all(s$matches$spectral_cosine==1),all(s$matches$profile_cosine==1))
-stopifnot(is.na(scoreGCMSbenchmark(x)$summary$F1))
+stopifnot(s$summary$median_area_error_pct == 0, s$summary$q25_area_error_pct == 0,
+          s$summary$q75_area_error_pct == 0)
+errors <- internal$peak_area_error_summary(data.frame(area_true = c(2, 2, 2, 0, NA),
+  area_estimated = c(1, 4, 0, 7, 1)))
+stopifnot(errors$median_area_error_pct == 100, errors$q25_area_error_pct == 75,
+          errors$q75_area_error_pct == 100)
+unscaled <- x
+unscaled$methods$test$area_kind <- "relative intensity"
+stopifnot(is.na(scoreGCMSbenchmark(unscaled,truth)$summary$median_area_error_pct))
+stopifnot(is.na(scoreGCMSbenchmark(x)$summary$F1),
+          is.na(scoreGCMSbenchmark(x)$summary$median_area_error_pct))
 stopifnot(s$summary$true_rank==2L,is.na(s$summary$estimated_rank),is.na(s$summary$rank_exact))
 y <- x
 names(y$methods) <- "GCMSprime"

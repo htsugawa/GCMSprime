@@ -28,7 +28,8 @@ The 100 full chromatograms contained 10,000 scans and 550 channels each. Every o
 | True positive / false positive / missed occurrences | 50,000 / 1 / 0 |
 | Sensitivity / precision | 100% / 99.998% |
 | Shark-fin acid occurrences recovered | 500 / 500 |
-| Median absolute relative area error, matched peaks / matched acids | 0.062% / 0.066% |
+| Median absolute peak area error, matched peaks (% [P25, P75]) | 0.062 [0.028, 0.119] |
+| Median absolute peak area error, matched acids (% [P25, P75]) | 0.066 [0.027, 0.133] |
 | Original-ion quasi-GIC | 243,809,331.9 |
 | Elapsed time per sample / whole batch | 80.15 s / 133.58 min |
 | Sampled peak process-tree working set | 8.095 GiB |

@@ -192,19 +192,23 @@ rank. The other five workflows report per-sample peaks or aligned
 feature groups. A dash indicates that the workflow reports no common
 factorisation rank.
 
-| Workflow | Seconds/sample | Estimated rank (true 1,000) | TP (sensitivity) | FP | FN | Acid TP / 80 |
-|----|---:|---:|---:|---:|---:|---:|
-| GCMSprime | 29.03 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 |
-| MS-DIAL | 16.02 | — | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 |
-| mzmine GC-EI | 6.92 | — | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 |
-| eRah | 25.94 | — | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 |
-| AMDIS | 28.99 | — | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 |
-| xcms + CAMERA | 4.22 | — | 7,261 (90.8%) | 890 | 739 | 31 / 80 |
-| MSHub | 15.05 | 1,414 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 |
+| Workflow | Seconds/sample | Estimated rank (true 1,000) | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
+|----|---:|---:|---:|---:|---:|---:|---:|
+| GCMSprime | 29.03 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 \[0.041, 0.197\] |
+| MS-DIAL | 16.02 | — | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 | 13.94 \[5.86, 26.39\] |
+| mzmine GC-EI | 6.92 | — | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 | 6.41 \[2.51, 14.23\] |
+| eRah | 25.94 | — | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
+| AMDIS | 28.99 | — | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 | 20.74 \[14.34, 33.82\] |
+| xcms + CAMERA | 4.22 | — | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 \[23.15, 38.41\] |
+| MSHub | 15.05 | 1,414 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 | 15.42 \[5.96, 35.47\] |
 
-Among GCMSprime’s 8,000 matched occurrences, the median absolute
-relative area error was **0.095%** and ordinary adjusted R² on the log₁₀
-scale was **0.999982**.
+For each correctly matched peak we calculated the absolute difference
+between estimated and true area as a percentage of its true area.
+Brackets give the 25th and 75th percentiles across those peaks.
+
+Among GCMSprime’s 8,000 matched occurrences, the median absolute peak
+area error was **0.095% \[0.041%, 0.197%\]** and ordinary adjusted R² on
+the log₁₀ scale was **0.999982**.
 
 [![Time per sample, sensitivity and precision for all seven
 workflows](reference/figures/simulated-16-performance.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-performance.png)
@@ -257,10 +261,12 @@ values](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/ins
 
 In the seven workflows tested, GCMSprime obtained the highest
 sensitivity, the fewest false-positive calls and the most accurate peak
-areas. Even the closest alternatives on individual measures behaved
-differently. AMDIS detected 98.5% of peaks and called 9,122 extra peaks.
-The next-highest area adjusted R², 0.966560 for mzmine GC-EI, was
-calculated on its 4,202 matched peaks.
+areas. Across its 8,000 true positives, GCMSprime’s median absolute area
+error was **0.095% \[0.041%, 0.197%\]**. AMDIS recovered 7,878 peaks
+with an error of 20.74% \[14.34%, 33.82%\] and called 9,122 extra peaks.
+Among the other six programs, mzmine GC-EI had the lowest median area
+error, 6.41% \[2.51%, 14.23%\], across its 4,202 true positives
+(adjusted R² = 0.966560).
 
 GNPS/MSHub was the only other tested workflow to report a batch
 component count. It estimated **1,414 components** (41.4% above the true
@@ -326,12 +332,12 @@ together can resolve. Given the interior rank, Tauler’s MCR-ALS 2.0
 toolbox recovered all eight compounds in sample 002, but assigned 211%
 of the true area to its acid peak. The joint fit recovered all 120
 interior occurrences across 16 samples with a median absolute area error
-of 1.99%. The calibrated GCMSprime fit selected 19 factors including
-neighbouring tails, recovered all 120 interior occurrences with zero
-unassigned calls, and reduced median area error to 0.160%. The R
-interface also benchmarks nonnegative CANDECOMP/PARAFAC (CP), two names
-for the same decomposition, and flexible PARAFAC2. [Window results,
-figure and R
+of 1.99% \[1.09%, 3.82%\]. The calibrated GCMSprime fit selected 19
+factors including neighbouring tails, recovered all 120 interior
+occurrences with zero unassigned calls, and gave a median absolute area
+error of 0.160% \[0.078%, 0.408%\]. The R interface also benchmarks
+nonnegative CANDECOMP/PARAFAC (CP), two names for the same
+decomposition, and flexible PARAFAC2. [Window results, figure and R
 examples](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#mcr-window)
 
 ### Commercial GC–MS software

@@ -77,8 +77,12 @@ entry and whether it is reciprocal and present. Extra calls to the same entry
 are counted in \code{duplicate_calls}. All unmatched calls count as false
 positives. Areas use the recorded area of the selected component.
 Profile cosine uses linearly interpolated intensities on the original
-time grid. Area errors are calculated among matched peaks with positive
-areas. Native exports are retained, while standardized areas use total-ion count
+time grid. For matched peaks with a positive true area, the median and the 25th
+and 75th percentiles of \eqn{100 |\hat A/A-1|} are returned in
+\code{median_area_error_pct}, \code{q25_area_error_pct} and \code{q75_area_error_pct}
+when fitted areas are expressed in integrated counts. A zero estimate contributes
+100 percent error. The log-scale area statistics use positive areas on both axes.
+Native exports are retained, while standardized areas use total-ion count
 equivalents and spectra have unit L1 norm. Model-ion areas are divided by the
 reported model-ion fraction; mzmine minute integrals are converted to seconds,
 and time integrals are converted using the acquisition scan interval. eRah's

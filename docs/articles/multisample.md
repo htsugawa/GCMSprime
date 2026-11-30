@@ -166,15 +166,19 @@ rank. The other five workflows report per-sample peaks or aligned
 feature groups. A dash indicates that the workflow reports no common
 factorisation rank.
 
-| Workflow | Seconds/sample | Estimated rank (true 1,000) | TP (sensitivity) | FP | FN | Acid TP / 80 |
-|----|---:|---:|---:|---:|---:|---:|
-| GCMSprime | 29.03 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 |
-| MS-DIAL | 16.02 | — | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 |
-| mzmine GC-EI | 6.92 | — | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 |
-| eRah | 25.94 | — | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 |
-| AMDIS | 28.99 | — | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 |
-| xcms + CAMERA | 4.22 | — | 7,261 (90.8%) | 890 | 739 | 31 / 80 |
-| MSHub | 15.05 | 1,414 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 |
+| Workflow | Seconds/sample | Estimated rank (true 1,000) | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
+|----|---:|---:|---:|---:|---:|---:|---:|
+| GCMSprime | 29.03 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 \[0.041, 0.197\] |
+| MS-DIAL | 16.02 | — | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 | 13.94 \[5.86, 26.39\] |
+| mzmine GC-EI | 6.92 | — | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 | 6.41 \[2.51, 14.23\] |
+| eRah | 25.94 | — | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
+| AMDIS | 28.99 | — | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 | 20.74 \[14.34, 33.82\] |
+| xcms + CAMERA | 4.22 | — | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 \[23.15, 38.41\] |
+| MSHub | 15.05 | 1,414 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 | 15.42 \[5.96, 35.47\] |
+
+For each correctly matched peak we calculated the absolute difference
+between estimated and true area as a percentage of its true area.
+Brackets give the 25th and 75th percentiles across those peaks.
 
 All seven workflows received the same CDFs. The time for each is one
 full run divided by 16, including required input conversion and native
@@ -196,8 +200,8 @@ memory](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/ins
 
 The fitted peaks followed the concentration-dependent broadening in both
 peak classes. Across all 8,000 occurrences the median profile cosine was
-**0.999994**, the median absolute relative area error was **0.095%** and
-the adjusted R² for log₁₀ peak area was **0.999982**.
+**0.999994**, the median absolute peak area error was **0.095% \[0.041%,
+0.197%\]** and the adjusted R² for log₁₀ peak area was **0.999982**.
 
 To compare whole elution profiles, we chose the EMG compound and the
 acid with the largest total simulated area in their respective classes
@@ -393,7 +397,8 @@ automatic local rank search.
 | True positive / false positive / missed occurrences | 50,000 / 1 / 0 |
 | Sensitivity / precision | 100% / 99.998% |
 | Shark-fin acid occurrences recovered | 500 / 500 |
-| Median absolute relative area error, matched peaks / matched acids | 0.062% / 0.066% |
+| Median absolute peak area error, matched peaks (% \[P25, P75\]) | 0.062 \[0.028, 0.119\] |
+| Median absolute peak area error, matched acids (% \[P25, P75\]) | 0.066 \[0.027, 0.133\] |
 | Original-ion quasi-GIC | 243,809,331.9 |
 | Elapsed time per sample / whole batch | 80.15 s / 133.58 min |
 | Sampled peak process-tree working set | 8.095 GiB |
