@@ -273,6 +273,15 @@ window. [Johnsen et al.](https://doi.org/10.1016/j.chroma.2017.04.052) ·
 [PARADISe protocol,
 §12.1](https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1)
 
+## Comparing a single injection with the joint fit
+
+The multiset MCR window comparison uses the same acid-containing scans
+in sample 002 alone and in all 16 injections together. It includes
+independent rank diagnostics, fits with a supplied component count and
+PSF warm starts, and measures the cost of full-chromatogram windowing.
+[Multiset MCR and tensor
+benchmarks](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#mcr-window)
+
 ## Calibrated beer example
 
 An alkane standard supplies narrow peak shapes for both full

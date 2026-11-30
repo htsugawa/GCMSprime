@@ -14,6 +14,29 @@ library(GCMSbenchmark)
 The [installation guide](INSTALL.md) covers all R packages, external engines
 and platform requirements. AMDIS execution requires Windows.
 
+## Matrix and tensor methods on a chromatographic window
+
+Install the companion package to run R ALS, the MATLAB MCR-ALS 2.0 Toolbox,
+nonnegative CANDECOMP/PARAFAC (CP) or flexible PARAFAC2. CANDECOMP and
+PARAFAC name the same decomposition. Select these adapters explicitly by
+name. The original seven full-chromatogram workflows remain available through
+`method = "all"`. [NMFbenchmarks installation and examples](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks)
+
+~~~r
+remotes::install_github("tomwenseleers/logconNMF", subdir = "NMFbenchmarks",
+                        dependencies = TRUE)
+NMFbenchmarks::installNMFtoolbox("MCR-ALS")  # once, if using MATLAB
+cfg <- list(time_range = c(10.0, 10.5), rank = "parallel_cor", unimodal = TRUE)
+result <- GCMSbenchmark(files, tempfile(), method = c("ALS", "MCR-ALS"),
+                        control = list(ALS = cfg, `MCR-ALS` = cfg))
+~~~
+
+Use retention times in minutes for your own acquisition. Set a numeric
+rank to reproduce an analyst's SVD or EFA choice. The summary records a
+supplied count as `shared` and a data-estimated count as `estimated_rank`.
+Each method directory contains its fitted factors as well as the standard
+peak, spectrum and total-ion profile records.
+
 ## Benchmark on 16 full chromatograms
 
 We simulated **16 full chromatograms** of **10,000 scans × 550 ion channels** (m/z 30–579), about 50 minutes per injection. Each of the **1,000 compounds** occurred in eight randomly chosen samples, giving **8,000 peaks** in total. Of these compounds, 990 had exponentially modified Gaussian (EMG) peaks and ten had shark-fin acid peaks. Both broadened with increasing concentration. The simulation included overdispersed counts, a smooth background, up to 2.93 seconds of retention drift and about 2% variation in scan spacing.

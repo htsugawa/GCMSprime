@@ -1,4 +1,6 @@
-# GCMSprime
+Accurate integration.\
+Cleaner spectra.
+======================
 
 GC/MS DECONVOLUTION · QUANTIFICATION · IDENTIFICATION
 
@@ -316,6 +318,21 @@ variance. GCMSprime also estimates overdispersion, which determines how
 large a gain in fit must be to justify another profile or fragment ion.
 [Cichocki et al.](https://doi.org/10.1002/9780470747278) · [Lavoie et
 al.](https://doi.org/10.1016/j.chemolab.2016.02.006)
+
+### Single-sample and multiset MCR window benchmarks
+
+The same shark-fin acid illustrates what fitting related samples
+together can resolve. Given the interior rank, Tauler’s MCR-ALS 2.0
+toolbox recovered all eight compounds in sample 002, but assigned 211%
+of the true area to its acid peak. The joint fit recovered all 120
+interior occurrences across 16 samples with a median absolute area error
+of 1.99%. The calibrated GCMSprime fit selected 19 factors including
+neighbouring tails, recovered all 120 interior occurrences with zero
+unassigned calls, and reduced median area error to 0.160%. The R
+interface also benchmarks nonnegative CANDECOMP/PARAFAC (CP), two names
+for the same decomposition, and flexible PARAFAC2. [Window results,
+figure and R
+examples](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#mcr-window)
 
 ### Commercial GC–MS software
 

@@ -1,4 +1,5 @@
 bench_methods <- c("GCMSprime","MS-DIAL","mzmine","eRah","AMDIS","xcms+CAMERA","MSHub")
+window_methods <- c("ALS", "MCR-ALS", "PARAFAC2", "CP")
 
 GCMSbenchmark <- function(cdf_file, output_dir, method="GCMSprime", truth=NULL,
                           ncores=1L, control=list(), timeout=7200,
@@ -23,7 +24,7 @@ GCMSbenchmark <- function(cdf_file, output_dir, method="GCMSprime", truth=NULL,
   if (!is.numeric(timeout) || length(timeout)!=1L || !is.finite(timeout) || timeout<=0)
     stop("timeout must be positive seconds.",call.=FALSE)
   if (!is.list(control) || (length(control) && (is.null(names(control)) ||
-      any(!names(control)%in%bench_methods))))
+      any(!names(control)%in%c(bench_methods,window_methods)))))
     stop("Use named backend-specific lists in control.",call.=FALSE)
   all_methods <- identical(tolower(method),"all")
   if (all_methods) {
@@ -31,9 +32,10 @@ GCMSbenchmark <- function(cdf_file, output_dir, method="GCMSprime", truth=NULL,
     if (.Platform$OS.type!="windows" && is.null(control$AMDIS$elu))
       method <- setdiff(method,"AMDIS")
   }
-  method <- bench_methods[match(tolower(method),tolower(bench_methods))]
+  available <- c(bench_methods, window_methods)
+  method <- available[match(tolower(method),tolower(available))]
   if (!length(method) || anyNA(method))
-    stop("method must be one or more of ",paste(bench_methods,collapse=", "),".",call.=FALSE)
+    stop("method must be one or more of ",paste(available,collapse=", "),".",call.=FALSE)
   method <- unique(method)
   dir.create(output_dir,recursive=TRUE,showWarnings=FALSE)
   output_dir <- normalizePath(output_dir,winslash="/",mustWork=TRUE)
@@ -44,6 +46,7 @@ GCMSbenchmark <- function(cdf_file, output_dir, method="GCMSprime", truth=NULL,
   dots$ion_threshold<-ion_threshold
   backends <- list(GCMSprime=bench_gcmsprime, "MS-DIAL"=bench_msdial, mzmine=bench_mzmine,
     eRah=bench_erah, AMDIS=bench_amdis, "xcms+CAMERA"=bench_xcms_camera, MSHub=bench_mshub)
+  backends <- c(backends, stats::setNames(lapply(window_methods,nmf_adapter),window_methods))
   fits <- stats::setNames(lapply(method,function(m) {
     directory <- file.path(output_dir,m)
     dir.create(directory,recursive=TRUE,showWarnings=FALSE)

@@ -194,6 +194,8 @@ score_row <- function(method,fit,truth,pairs,n_samples,true_rank) {
       estimated_rank <- n
   }
   scored <- ok && !is.na(ntruth)
+  if (ok && method %in% window_methods && fit$rank_source %in% c("parallel","parallel_cor"))
+    estimated_rank <- fit$shared
   tp <- if(scored) nrow(pairs) else NA_integer_
   fp <- n-tp
   fn <- ntruth-tp

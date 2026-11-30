@@ -173,6 +173,10 @@ In chromatographic applications of MCR-ALS, PARAFAC and PARAFAC2, analysts typic
 
 We found no earlier published demonstration of a simultaneous chromatographic factorisation that selected 1,000 distinct compounds and verified their identities across all 8,000 occurrences. For example, the PARAFAC2-based GC–MS workflow PARADISe fits one retention window at a time. By default it evaluates models with one to eight components per window, including any components used for the baseline. The user can raise that upper limit. The rank of **1,000** recovered across the full batch is **125 times** the default upper rank for a single PARADISe window. [Johnsen et al.](https://doi.org/10.1016/j.chroma.2017.04.052) · [PARADISe protocol, §12.1](https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1)
 
+## Comparing a single injection with the joint fit
+
+The multiset MCR window comparison uses the same acid-containing scans in sample 002 alone and in all 16 injections together. It includes independent rank diagnostics, fits with a supplied component count and PSF warm starts, and measures the cost of full-chromatogram windowing. [Multiset MCR and tensor benchmarks](benchmarks.html#mcr-window)
+
 ## Calibrated beer example
 
 An alkane standard supplies narrow peak shapes for both full chromatograms.

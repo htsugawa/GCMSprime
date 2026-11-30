@@ -18,7 +18,9 @@ scoreGCMSbenchmark(x, truth = NULL, rt_tolerance = 0.12,
 \item{method}{One or more of \code{"GCMSprime"}, \code{"MS-DIAL"}, \code{"mzmine"},
 \code{"eRah"}, \code{"AMDIS"}, \code{"xcms+CAMERA"} and \code{"MSHub"}. Use \code{"all"} to run the available
 adapters for the input structure and operating system. MSHub requires at least
-ten samples. AMDIS execution requires Windows. Existing ELU exports can be imported
+ten samples. The opt-in window adapters \code{"ALS"}, \code{"MCR-ALS"},
+\code{"CP"} (CANDECOMP/PARAFAC) and \code{"PARAFAC2"} use NMFbenchmarks.
+Choose them by name. AMDIS execution requires Windows. Existing ELU exports can be imported
 on any platform.}
 \item{truth}{Optional list keyed by input basename without extension. Each record contains
 \code{id}, \code{time} in minutes, \code{mass}, \code{H} (scan by compound),
@@ -33,7 +35,11 @@ set the executable path in \code{exe} if it is absent from PATH. The
 README lists the other settings and software requirements. For
 \code{"xcms+CAMERA"}, \code{detection$fwhm} sets the xcms filter width in
 seconds, \code{fwhm_grouping} sets CAMERA's retention-time grouping
-arguments, and \code{grouping = FALSE} uses FWHM grouping alone.}
+arguments, and \code{grouping = FALSE} uses FWHM grouping alone.
+For an NMF adapter, set \code{time_range} in minutes, \code{rank} to an integer,
+\code{"parallel"} or \code{"parallel_cor"}, and optionally \code{start},
+\code{unimodal} or an explicit ordered nominal \code{mass} grid.
+\code{occurrence} defaults to 0.01 of the largest area per factor across samples.}
 \item{timeout}{Timeout in seconds for each external command.}
 \item{rt_tolerance}{Maximum absolute retention-time discrepancy in minutes for a match.}
 \item{min_cosine}{Minimum cosine similarity between nominal-mass spectra.}

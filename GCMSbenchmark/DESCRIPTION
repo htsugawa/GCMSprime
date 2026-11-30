@@ -1,7 +1,7 @@
 Package: GCMSbenchmark
 Type: Package
 Title: Compare GC/MS Chromatogram Deconvolution Workflows
-Version: 0.1.4
+Version: 0.1.5
 Authors@R: person("Tom", "Wenseleers", role = c("aut", "cre"),
     email = "tom.wenseleers@kuleuven.be")
 Description: Runs local gas chromatography mass spectrometry deconvolution
@@ -12,5 +12,6 @@ Encoding: UTF-8
 Depends: R (>= 4.2)
 Imports: clue, methods, processx, stats, tools, utils
 Suggests: BiocParallel, CAMERA, GCMSprime, L0glm, Matrix, erah, future, ggplot2,
-    logconNMF, mzR, ncdf4, scales, xcms
+    logconNMF, mzR, ncdf4, NMFbenchmarks, scales, xcms
+Remotes: tomwenseleers/logconNMF/NMFbenchmarks
 Config/roxygen2/version: 8.1.1
