@@ -21,7 +21,9 @@ librarySearch(
   ncores = NULL,
   batch_size = 4096L,
   reference_count = c("auto", "query", "library"),
-  ion_weights = NULL
+  ion_weights = NULL,
+  distinct = FALSE,
+  min_shared = 0L
 )
 
 \method{as.data.frame}{GCMSmatches}(x, row.names = NULL, optional = FALSE, ...)
@@ -71,6 +73,13 @@ library uses the stored library scale. Original library totals are retained.}
 matched by nominal mass; unspecified masses retain weight one. An unnamed
 vector has one value or one per acquired bin. NULL gives uniform weights.
 libraryIonWeights() estimates reusable inverse-frequency weights.}
+
+\item{distinct}{Logical. Rank distinct chemicals by their best eligible record.
+A checksum-valid CAS identifies a chemical. Remaining records use exact names
+with normalised case and whitespace. Unnamed records remain separate.}
+
+\item{min_shared}{Minimum number of positive-weight ions detected in both spectra.
+Applied before ranking in both search modes.}
 
 \item{row.names, optional}{Additional data-frame arguments.}
 
@@ -142,8 +151,8 @@ as.data.frame(hit)
 }
 \references{
 Kim, S. et al. (2012). Bioinformatics 28, 1158--1163.
-doi:10.1093/bioinformatics/bts083.
+  doi:10.1093/bioinformatics/bts083.
 
-Stein, S. E. and Scott, D. R. (1994). J. Am. Soc. Mass Spectrom.
-5, 859--866. doi:10.1016/1044-0305(94)87009-8.
+  Stein, S. E. and Scott, D. R. (1994). J. Am. Soc. Mass Spectrom.
+  5, 859--866. doi:10.1016/1044-0305(94)87009-8.
 }

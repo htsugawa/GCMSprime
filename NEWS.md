@@ -1,3 +1,7 @@
+# GCMSprime 0.1.0.9016
+
+- Search both the selected RI phase and the complete library with `librarySearchEvidence()`. `librarySearch()` can require shared ions and rank distinct chemicals. Both version-one SQLite index-table spellings are recognised.
+
 # GCMSprime 0.1.0.9015
 
 - Batch deconvolution constructs the pooled PSF dictionary from per-sample files and uses disk-backed original-ion fitting and rank search in logconNMF.
@@ -5,6 +9,11 @@
 # GCMSprime 0.1.0.9014
 
 - The shared benchmark compares seven workflows on 16 full chromatograms with 1,000 compounds, including ten shark-fin acids. Timings are reported in seconds per sample.
+
+# GCMSprime 0.1.0.9013
+
+- Batch analysis uses L0glm's native BLAS thread control while processing
+  samples in parallel. The caller's thread limits are restored on exit.
 
 # GCMSprime 0.1.0.9012
 

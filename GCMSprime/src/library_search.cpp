@@ -7,7 +7,7 @@
 #include <omp.h>
 #endif
 using namespace Rcpp;
-struct Match { int id; double distance, ri, ordering; };
+struct Match { int id, group, ions; double distance, ri, ordering; };
 static bool better(const Match& a, const Match& b, double query_ri) {
   if(a.ordering!=b.ordering) return a.ordering<b.ordering;
   double da=std::isfinite(a.ri)&&std::isfinite(query_ri)?std::abs(a.ri-query_ri):INFINITY;
@@ -36,11 +36,13 @@ static int search_threads(int threads) {
 DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass,
     List indices, NumericVector query_ri, double tolerance, int top,
     IntegerVector methods, int threads, NumericVector ion_weights,
-    LogicalVector count_known, int reference_mode) {
+    LogicalVector count_known, int reference_mode, IntegerVector groups, int min_shared) {
   IntegerVector ptr=library.slot("p"),row=library.slot("i");NumericVector values=library.slot("x");
   const int d=query.nrow(),nq=query.ncol(),nl=ptr.size()-1,nm=methods.size();
   const double *raw=REAL(query),*v=REAL(values),*qr=REAL(query_ri),*w=REAL(ion_weights);
   const int *ip=INTEGER(ptr),*ir=INTEGER(row),*which=INTEGER(methods),*known=LOGICAL(count_known);
+  const int *group = groups.size() ? INTEGER(groups) : nullptr;
+  if ((group && groups.size() != nl) || min_shared < 0) stop("Invalid reference groups or ion count.");
   bool use[7]={false,false,false,false,false,false,false};for(int z:methods) use[z-1]=true;
   bool need_cos=use[1]||use[5],need_stein=use[0]||use[6];
   double wmax=*std::max_element(ion_weights.begin(),ion_weights.end());
@@ -84,6 +86,7 @@ DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass
         delta=std::abs(r-qr[i]);near=r;
       }
       if(std::isfinite(tolerance)&&delta>tolerance) continue;
+      int ions = 0;
       bool balanced=reference_mode==1||(reference_mode==0&&!known[j]);
       double dot=0,wdot=0,hgap=0,jgap=0,dgap=0,shared_q=0,shared_l=0;
       bool need_gap=use[2]||use[3]||use[4];
@@ -91,7 +94,8 @@ DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass
       double beta=m[j]>=n[i]?1/(1+n[i]/m[j]):(m[j]/n[i])/(1+m[j]/n[i]);
       for(int a=ip[j];a<ip[j+1];++a) {
         int k=ir[a];size_t at=k+(size_t)d*i;
-        if(qp[at]<=0||w[k]<=0) continue;
+        if(qp[at]<=0||w[k]<=0||v[a]<=0) continue;
+        ++ions;
         if(need_cos) dot+=w[k]*qp[at]*lp[a];
         if(need_stein) wdot+=w[k]*qw[at]*lw[a];
         if(need_gap) {shared_q+=w[k]*qp[at];shared_l+=w[k]*lp[a];}
@@ -105,6 +109,7 @@ DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass
           dgap+=w[k]*(n[i]*poisson_gap(qp[at],r)+m[j]*poisson_gap(lp[a],r));
         }
       }
+      if (ions < min_shared) continue;
       double cosine=qnorm[i]>0&&lnorm[j]>0?std::min(1.,std::max(0.,(dot/std::sqrt(qnorm[i]))/std::sqrt(lnorm[j]))):NA_REAL;
       double stein=qwnorm[i]>0&&lwnorm[j]>0?std::min(1.,std::max(0.,(wdot/std::sqrt(qwnorm[i]))/std::sqrt(lwnorm[j]))):NA_REAL;
       double unmatched_q=std::max(0.,qa[i]-shared_q),unmatched_l=std::max(0.,la[j]-shared_l);
@@ -120,8 +125,15 @@ DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass
         // machine precision; calculate acos only for retained candidates.
         double key=method==5?distance[1]:method==6?distance[0]:distance[method];
         if(!std::isfinite(key)) continue;
-        auto &out=output[i+(size_t)nq*z];Match hit={j+1,distance[method],near,key};
+        auto &out=output[i+(size_t)nq*z];Match hit={j+1,group ? group[j] : j,ions,distance[method],near,key};
         if((int)out.size()==top&&!better(hit,out.back(),qr[i])) continue;
+        if (group) {
+          auto prev = std::find_if(out.begin(), out.end(), [&](const Match& old) {return old.group == hit.group;});
+          if (prev != out.end()) {
+            if (!better(hit, *prev, qr[i])) continue;
+            out.erase(prev);
+          }
+        }
         if(method==5) hit.distance=std::acos(cosine);
         if(method==6) hit.distance=std::acos(stein);
         auto pos=std::lower_bound(out.begin(),out.end(),hit,
@@ -131,14 +143,14 @@ DataFrame library_search_cpp(NumericMatrix query, S4 library, NumericVector mass
     }
   }
   int length=0;for(auto &a:output) length+=a.size();
-  IntegerVector qi(length),id(length),method(length);NumericVector dist(length),rval(length),total(length),effective(length),ordering(length);
+  IntegerVector qi(length),id(length),method(length),shared(length);NumericVector dist(length),rval(length),total(length),effective(length),ordering(length);
   int at=0;
   for(int z=0;z<nm;++z) for(int i=0;i<nq;++i) for(auto &a:output[i+(size_t)nq*z]) {
     int j=a.id-1;bool balanced=reference_mode==1||(reference_mode==0&&!known[j]);
-    qi[at]=i+1;id[at]=a.id;method[at]=which[z];dist[at]=a.distance;rval[at]=a.ri;
+    qi[at]=i+1;id[at]=a.id;shared[at]=a.ions;method[at]=which[z];dist[at]=a.distance;rval[at]=a.ri;
     total[at]=m[j];effective[at]=balanced?n[i]:m[j];ordering[at]=a.ordering;++at;
   }
-  return DataFrame::create(_["query"]=qi,_["library_id"]=id,_["method"]=method,
+  return DataFrame::create(_["query"]=qi,_["library_id"]=id,_["shared_ions"]=shared,_["method"]=method,
     _["distance"]=dist,_["library_RI"]=rval,_["library_total"]=total,
     _["reference_total"]=effective,_["ordering"]=ordering);
 }

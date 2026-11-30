@@ -43,9 +43,10 @@ search_queries <- function(x,calibration,ri,pseudocount,extrapolate,require_ri=T
 }
 
 search_ri <- function(library,con,phase,unknown_phase,range) {
-  if(is.null(con)) r<-library$indices else if(DBI::dbExistsTable(con,"retentionIndices")) {
+  table <- if (!is.null(con)) library_ri_table(con)
+  if(is.null(con)) r<-library$indices else if(!is.null(table)) {
     phases<-c(phase,if(identical(unknown_phase,phase)) "unknown")
-    sql<-paste0("SELECT * FROM retentionIndices WHERE phase_class IN (",
+    sql<-paste0("SELECT * FROM ",DBI::dbQuoteIdentifier(con,table)," WHERE phase_class IN (",
       paste(DBI::dbQuoteString(con,phases),collapse=","),")")
     if(all(is.finite(range))) sql<-paste0(sql," AND value BETWEEN ",range[1]," AND ",range[2])
     r<-DBI::dbGetQuery(con,sql)
@@ -107,6 +108,11 @@ search_matrix <- function(library,con,ids,mass) {
 #'   auto uses an explicitly supplied reference total when available and otherwise
 #'   matches the reference total to the query. query always balances to the query;
 #'   library uses the stored library scale. Original library totals are retained.
+#' @param distinct Logical. Rank distinct chemicals by their best eligible record.
+#'   A checksum-valid CAS identifies a chemical. Remaining records use exact names
+#'   with normalised case and whitespace. Unnamed records remain separate.
+#' @param min_shared Minimum number of positive-weight ions detected in both spectra.
+#'   Applied before ranking in both search modes.
 #' @param ion_weights Optional finite nonnegative ion weights. A named vector is
 #'   matched by nominal mass; unspecified masses retain weight one. An unnamed
 #'   vector has one value or one per acquired bin. NULL gives uniform weights.
@@ -176,7 +182,8 @@ search_matrix <- function(library,con,ids,mass) {
 librarySearch <- function(x,library,calibration=NULL,ri=NULL,phase=c("DB5","DB1","DBWAX"),
                            ri_tolerance=30,n_matches=5L,method="stein_scott",pseudocount=NULL,
                            extrapolate=FALSE,unknown_phase=NULL,ncores=NULL,batch_size=4096L,
-                           reference_count=c("auto","query","library"),ion_weights=NULL) {
+                           reference_count=c("auto","query","library"),ion_weights=NULL,
+                           distinct=FALSE,min_shared=0L) {
   begun<-proc.time()[['elapsed']];phase<-match.arg(phase);reference_count<-match.arg(reference_count)
   if(!inherits(library,"GCMSlibrary")) stop("Supply a GCMSlibrary.")
   if(identical(method,"all")) method<-search_methods
@@ -186,6 +193,10 @@ librarySearch <- function(x,library,calibration=NULL,ri=NULL,phase=c("DB5","DB1"
   if(!integer_option(n_matches)||!integer_option(batch_size)) stop("Use positive integer n_matches and batch_size.")
   if(!is.numeric(ri_tolerance)||length(ri_tolerance)!=1L||is.na(ri_tolerance)||ri_tolerance<0) stop("ri_tolerance must be nonnegative.")
   if(!is.null(unknown_phase)&&!identical(unknown_phase,phase)) stop("unknown_phase must be NULL or the chosen phase.")
+  if (!is.logical(distinct) || length(distinct) != 1L || is.na(distinct) ||
+      !is.numeric(min_shared) || length(min_shared) != 1L || !is.finite(min_shared) ||
+      min_shared < 0 || min_shared != floor(min_shared) || min_shared > .Machine$integer.max)
+    stop("Use logical distinct and a nonnegative integer min_shared.")
   ncores<-GCMS_threads(ncores)
   query<-search_queries(x,calibration,ri,pseudocount,extrapolate,is.finite(ri_tolerance))
   weights<-search_weights(ion_weights,query$mass)
@@ -199,6 +210,12 @@ librarySearch <- function(x,library,calibration=NULL,ri=NULL,phase=c("DB5","DB1"
   indices<-search_ri(library,con,phase,unknown_phase,range)
   ids<-if(is.finite(ri_tolerance)) sort(unique(indices$id)) else seq_len(library$n)
   if(is.finite(ri_tolerance)&&!length(valid)) ids<-integer()
+  if (distinct) {
+    metadata <- if (is.null(con)) library$metadata else
+      DBI::dbGetQuery(con, "SELECT id, name, cas FROM spectra ORDER BY id")
+    key <- search_chemical_key(metadata)
+    groups <- match(key, unique(key))[match(ids, metadata$id)]
+  }
   hits<-list();grouped<-split(indices$value,indices$id)
   # Resolve library IDs once; repeated named-list lookup is quadratic in catalogue size.
   position<-match(as.character(ids),names(grouped))
@@ -210,10 +227,12 @@ librarySearch <- function(x,library,calibration=NULL,ri=NULL,phase=c("DB5","DB1"
     ris<-by_id[seq.int(at,min(length(ids),at+batch_size-1L))]
     out<-library_search_cpp(t(query$S),prepared$matrix,query$mass,ris,query$queries$query_RI,
       ri_tolerance,as.integer(n_matches),match(method,search_methods),as.integer(ncores),
-      weights,prepared$count_known,match(reference_count,c("auto","query","library"))-1L)
+      weights,prepared$count_known,match(reference_count,c("auto","query","library"))-1L,
+      if (distinct) groups[seq.int(at,length.out=length(batch))] else integer(), as.integer(min_shared))
     if(nrow(out)) {
       out$reference_count<-if(reference_count=="auto") ifelse(prepared$count_known[out$library_id],"known","query") else reference_count
       out$library_mass_coverage<-out$library_total/prepared$raw_total[out$library_id]
+      if (distinct) out$chemical_group <- groups[at - 1L + out$library_id]
       out$library_id<-batch[out$library_id];hits[[length(hits)+1L]]<-out
     }
   }
@@ -222,6 +241,7 @@ librarySearch <- function(x,library,calibration=NULL,ri=NULL,phase=c("DB5","DB1"
   if(nrow(hits)) {
     hits$query_RI<-query$queries$query_RI[hits$query];hits$delta_RI<-hits$library_RI-hits$query_RI
     hits<-hits[order(hits$query,hits$method,hits$ordering,abs(hits$delta_RI),hits$library_id,na.last=TRUE),,drop=FALSE]
+    if (distinct) hits <- hits[!duplicated(hits[c("query","method","chemical_group")]), , drop=FALSE]
     hits$rank<-ave(hits$query,paste(hits$query,hits$method),FUN=seq_along)
     hits<-hits[hits$rank<=n_matches,,drop=FALSE]
     kept<-unique(hits$library_id)
@@ -242,13 +262,15 @@ librarySearch <- function(x,library,calibration=NULL,ri=NULL,phase=c("DB5","DB1"
     hits$method<-search_methods[hits$method];rownames(hits)<-NULL
   } else hits$method<-character()
   hits$ordering<-NULL
+  hits$chemical_group<-NULL
+  if (!nrow(hits)) hits$shared_ions <- integer()
   query$queries$status<-ifelse(query$queries$query_total<=0,"empty_spectrum",
     ifelse(query$queries$weighted_ion_total<=0,"empty_weighted_spectrum",
     ifelse(is.finite(ri_tolerance)&is.na(query$queries$query_RI),"uncalibrated",
       ifelse(query$queries$query%in%hits$query,"matched","no_eligible_reference"))))
   structure(list(matches=hits,queries=query$queries,calibration=query$calibration,
     settings=list(phase=phase,ri_tolerance=ri_tolerance,method=method,unknown_phase=unknown_phase,
-      ncores=ncores,n_matches=n_matches,mass=query$mass,
+      ncores=ncores,n_matches=n_matches,mass=query$mass,distinct=distinct,min_shared=min_shared,
       reference_count=reference_count,ion_weights=stats::setNames(weights,query$mass)),
     seconds=proc.time()[['elapsed']]-begun),class="GCMSmatches")
 }

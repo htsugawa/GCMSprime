@@ -9,6 +9,11 @@ library_connect <- function(x) {
   if(!identical(version,1L)) {DBI::dbDisconnect(con);stop("Unsupported spectral-library format.")}
   con
 }
+library_ri_table <- function(con) {
+  tables <- c("retentionIndices", "retention_indices")
+  found <- intersect(tables, DBI::dbListTables(con))
+  if (length(found)) found[[1L]] else NULL
+}
 library_decode <- function(x) readBin(x,double(),n=length(x)%/%8L,size=8L,endian="little")
 library_encode <- function(x) writeBin(as.double(x),raw(),size=8L,endian="little")
 library_text <- function(x,encoding) {
@@ -282,8 +287,9 @@ retentionIndices <- function(x,which=NULL,phase=NULL) {
     if(!is.null(z)) z<-z[z$id%in%ids,,drop=FALSE]
   } else {
     con<-library_connect(x);on.exit(DBI::dbDisconnect(con))
-    z<-if(DBI::dbExistsTable(con,"retentionIndices")&&length(ids)) DBI::dbGetQuery(con,
-      paste0("SELECT * FROM retentionIndices WHERE id IN (",paste(unique(ids),collapse=","),")")) else NULL
+    table <- library_ri_table(con)
+    z<-if(!is.null(table)&&length(ids)) DBI::dbGetQuery(con,
+      paste0("SELECT * FROM ",DBI::dbQuoteIdentifier(con,table)," WHERE id IN (",paste(unique(ids),collapse=","),")")) else NULL
   }
   if(is.null(z)) return(data.frame(id=integer(),value=numeric(),phase_class=character(),
     column=character(),convention=character(),origin=character(),source=character(),raw=character()))

@@ -271,6 +271,12 @@ shows single- and multisample identification. The
 calibration and comparison benchmarks.
 
 
+### Reference spectra with incomplete retention indices
+
+`librarySearchEvidence(x, library, ri = ri, phase = "DBWAX", method = "cosine", distinct = TRUE, min_shared = 3)` returns a phase-constrained shortlist in `$phase` and an unrestricted spectral shortlist in `$spectral`. Each result records whether the chosen phase has a compatible index, an incompatible index, or a missing measurement. Queries outside the calibration range are flagged separately. Repeated records for the same chemical take one place in each shortlist.
+
+An early hit can propose a component in a local refit. Use its measured donor spectrum and the original-ion observations in `logconNMF::refitCandidate()`, with the background and fitted neighbours in the offset. Search the refitted spectrum again to assess the proposed identity.
+
 ## Selected references
 
 - Aksenov et al. (2021) describe the GNPS/MSHub workflow. [MSHub](https://doi.org/10.1038/s41587-020-0700-3)

@@ -86,6 +86,6 @@ reference:
   - title: Import and inspect spectral libraries
     contents: [readMSP, readGCMSID, libraryMetadata, spectra, retentionIndices]
   - title: Calibrate retention indices and identify compounds
-    contents: [calibrateRI, annotateRI, librarySearch, libraryIonWeights, identifyCompounds]
+    contents: [calibrateRI, annotateRI, librarySearch, librarySearchEvidence, libraryIonWeights, identifyCompounds]
   - title: Shared tools and package overview
     contents: [reexports, GCMSprime-package]

@@ -1,3 +1,7 @@
+# GCMSprime 0.1.0.9016
+
+- Search both the selected RI phase and the complete library with `librarySearchEvidence()`. `librarySearch()` can require shared ions and rank distinct chemicals. Both version-one SQLite index-table spellings are recognised.
+
 # GCMSprime 0.1.0.9015
 
 - Batch deconvolution constructs the pooled PSF dictionary from per-sample files and uses disk-backed original-ion fitting and rank search in logconNMF.
