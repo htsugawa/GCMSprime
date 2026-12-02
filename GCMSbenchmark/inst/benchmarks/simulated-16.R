@@ -213,7 +213,20 @@ scoreFullBenchmark <- function(directory, method, output_dir = file.path(directo
   put(z, "benchmark")
   put(fit$matches, "matches")
   put(fit$identifications, "identifications")
-  if (is.finite(z$estimated_rank)) put(benchmarkFactorMatches(record, fit$matches), "factor-matches")
+  if (is.finite(z$estimated_rank)) {
+    assignments <- benchmarkFactorMatches(record, fit$matches)
+    put(assignments, "factor-matches")
+    if (method == "mzmine" && length(files) > 1L) {
+      levels <- sort(unique(record$peaks$group))
+      members <- factor(record$peaks$group, levels = levels)
+      truth_ids <- split(assignments$truth_id, factor(assignments$factor_id, levels = levels))
+      distinct <- lapply(truth_ids, function(x) sort(unique(x)))
+      put(data.frame(method, factor_id = levels, occurrences = as.integer(table(members)),
+        correct_occurrences = lengths(truth_ids), distinct_true_compounds = lengths(distinct),
+        truth_ids = vapply(distinct, paste, collapse = ";", FUN.VALUE = character(1))),
+        "mzmine-alignment")
+    }
+  }
   peaks <- do.call(rbind, lapply(names(truth), function(id) {
     x <- truth[[id]]
     data.frame(sample = id, truth_id = x$id, rt_min = x$apex, area_true = x$area, ri = x$ri, acid = x$acid)
@@ -306,6 +319,9 @@ collectFullBenchmark <- function(directory, methods, output_dir) {
     if (key == "identifications")
       utils::write.csv(d[d$reciprocal, ], file.path(output_dir, "spectral-hits.csv"), row.names = FALSE)
   }
+  alignment <- file.path(scores, "mzmine", "mzmine-alignment.csv")
+  if ("mzmine" %in% methods && file.exists(alignment))
+    stopifnot(file.copy(alignment, output_dir, overwrite = TRUE))
   curves <- do.call(rbind, lapply(file.path(scores, methods, "profiles.rds"), readRDS))
   saveRDS(curves, file.path(output_dir, "profiles.rds"))
   manifest <- c("inputs.csv", "settings.rds", "reference-library.rds")

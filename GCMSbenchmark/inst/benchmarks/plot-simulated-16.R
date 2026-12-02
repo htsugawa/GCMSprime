@@ -4,7 +4,7 @@ plotBenchmark16 <- function(results, output_dir = results) {
   matches <- read_table("matches.csv")
   hits <- read_table("spectral-hits.csv")
   truth <- read_table("truth-peaks.csv")
-  # Use one row per program in figures. The tables retain both mzmine settings.
+  # Use one row per program in figures. Prefer the main benchmark if an optional resolver control is supplied.
   has_wavelet <- any(summary$method == "mzmine" & summary$status == "ok")
   has_local <- any(summary$method == "mzmine-local-minimum" & summary$status == "ok")
   if (has_wavelet && has_local)
@@ -19,7 +19,7 @@ plotBenchmark16 <- function(results, output_dir = results) {
   if (!length(methods)) stop("No successful benchmark runs to plot.")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
-  labels <- c(GCMSprime = "GCMSprime", "MS-DIAL" = "MS-DIAL", mzmine = "mzmine GC-EI",
+  labels <- c(GCMSprime = "GCMSprime", "MS-DIAL" = "MS-DIAL", mzmine = "mzmine (Wavelet)",
     eRah = "eRah", AMDIS = "AMDIS", "xcms+CAMERA" = "xcms + CAMERA", MSHub = "MSHub")
   if (has_local) {
     if (has_wavelet) {

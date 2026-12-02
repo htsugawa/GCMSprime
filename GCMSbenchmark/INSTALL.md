@@ -64,7 +64,7 @@ control[["MS-DIAL"]]$netcdf <- "C:/tools/netCDF/bin"
 Install the mzmine distribution for your operating system. It includes its
 Java runtime. Open the application once and complete registration and sign-in
 under Users. The console needs an available licence for the account.
-Both benchmark batches were verified with mzmine 4.11.0. The default `mzmine-gcei.mzbatch` uses Wavelet. To use Local minimum, set `control$mzmine$batch` to `system.file("extdata", "mzmine-gcei-local-minimum.mzbatch", package = "GCMSbenchmark")`.
+The published batch was run with mzmine 4.11.0. It uses the authors’ full-range Wavelet settings, followed by GC alignment and per-sample spectral export. [Batch settings](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/extdata/mzmine-gcei.mzbatch)
 
 ```r
 control$mzmine <- list(
@@ -73,9 +73,7 @@ control$mzmine <- list(
 ```
 
 Use the local account file created by mzmine. Keep that file private.
-Closing idle mzmine instances releases their licence claims. If the JVM
-reserves too much memory for a small benchmark, a session-specific
-`JAVA_TOOL_OPTIONS="-Xms256m -Xmx4g"` caps its heap.
+Closing idle mzmine instances releases their licence claims. On the 64 GB benchmark laptop we used 16 threads and set `Sys.setenv(JAVA_TOOL_OPTIONS = "-Xms256m -Xmx12g")` in the R session before running mzmine.
 
 [Installation](https://mzmine.github.io/mzmine_documentation/latest/getting_started.html) ·
 [Licence plans](https://mzio.io/plans/)

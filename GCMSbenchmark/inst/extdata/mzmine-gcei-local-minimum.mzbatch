@@ -176,10 +176,7 @@
         <parameter name="Scan filters" selected="true">
             <parameter name="Scan number"/>
             <parameter name="Base Filtering Integer"/>
-            <parameter name="Retention time">
-                <min>0.30000001192092896</min>
-                <max>30.0</max>
-            </parameter>
+            <parameter name="Retention time"/>
             <parameter name="Mobility"/>
             <parameter name="MS level filter" selected="MS1, level = 1">1</parameter>
             <parameter name="Scan definition"/>

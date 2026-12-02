@@ -10,5 +10,4 @@
 "xcms","4.6.4"
 "CAMERA","1.64.0"
 "MSHub","standalone 59fe5d5d7ad5"
-"GCMSbenchmark (mzmine resolver comparison scoring)","0.1.5"
-"GCMSbenchmark (mzmine alignment rank reporting)","0.1.7"
+"GCMSbenchmark (full-range mzmine batch and alignment)","0.1.9"

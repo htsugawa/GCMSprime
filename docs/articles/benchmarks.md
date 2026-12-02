@@ -29,19 +29,17 @@ column denotes an unreported estimate.
 |----|---:|---:|---:|---:|---:|---:|---:|---:|
 | GCMSprime | 29.03 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 \[0.041, 0.197\] |
 | MS-DIAL | 16.02 | — | 1,000 | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 | 13.94 \[5.86, 26.39\] |
-| mzmine GC-EI (Wavelet) | 5.50 | 854 (aligned groups) | 596 | 4,372 (54.65%) | 264 | 3,628 | 43 / 80 | 2.96 \[1.18, 7.49\] |
-| mzmine GC-EI (Local minimum) | 6.92 | 768 (aligned groups) | 594 | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 | 6.41 \[2.51, 14.23\] |
+| mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 \[1.46, 9.56\] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
 | AMDIS | 28.99 | — | 1,000 | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 | 20.74 \[14.34, 33.82\] |
 | xcms + CAMERA | 4.22 | — | 998 | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 \[23.15, 38.41\] |
 | MSHub | 15.05 | 1,414 | 928 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 | 15.42 \[5.96, 35.47\] |
 
 A compound counts as recovered if it matched correctly in at least one
-of the 16 samples. Of mzmine Wavelet’s 854 aligned groups, 612 had a
-correct match and 242 had none. Sixteen compounds each matched two
-groups, giving **596 distinct true compounds recovered**. The tables
-include both resolvers. The figures use Wavelet, which recovered more
-true peaks in every sample.
+sample. With the full-range Wavelet settings supplied by the mzmine
+authors and GC alignment across the 16 injections, mzmine recovered all
+1,000 compounds in 1,626 aligned groups. Of these groups, 1,029
+contained a correctly matched peak and 597 had none.
 
 For each correctly matched peak we calculated the absolute difference
 between estimated and true area as a percentage of its true area.
@@ -70,8 +68,7 @@ workflows](../reference/figures/simulated-16-performance.png)](https://tomwensel
 |----|---:|---:|---:|
 | GCMSprime | 29.03 | — | 29.51 |
 | MS-DIAL | 12.26 | 3.76 | 17.40 |
-| mzmine GC-EI (Wavelet) | 2.32 | 3.18 | 5.53 |
-| mzmine GC-EI (Local minimum) | 3.51 | 3.41 | 6.93 |
+| mzmine GC-EI (Wavelet) | 4.24 | — | 4.42 |
 | eRah | 25.94 | — | 26.46 |
 | AMDIS | 25.75 | 3.24 | 29.57 |
 | xcms + CAMERA | 4.22 | — | 4.99 |
@@ -110,18 +107,29 @@ the expected number of compounds nor their spectra. The other programs
 used their local GC–EI workflows. The settings and software versions
 accompany the results.
 
-mzmine 4.11.0 processed the same chromatograms with two feature
-resolvers. Wavelet used a signal-to-noise threshold of 3, the standard
-deviation for noise, the mean of the peak edges for baseline, a minimum
-height of zero and at least four scans. Double-peak re-splitting, the
-dip filter and advanced settings were disabled. All other batch steps
-and scoring settings were identical. Wavelet gained 185 true occurrences
-and lost 15 recovered by Local minimum. It called 79 more false
-positives. Across the 4,187 occurrences recovered by both, median
-absolute area error fell from 6.39% to 2.86%. [Wavelet
-settings](https://mzmine.github.io/mzmine_documentation/latest/module_docs/featdet_resolver_wavelet/wavelet_resolver.html)
-· [Paired resolver
-results](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/mzmine-resolvers.csv)
+The mzmine authors supplied the full-range GC–EI settings. mzmine 4.11.0
+read the original CDFs directly. Mass detection used an intensity
+threshold of 1. The chromatogram builder required four consecutive
+scans, a minimum intensity and peak height of 1, and a scan-to-scan
+tolerance of 0.4 Da. The Wavelet resolver required a signal-to-noise
+ratio of 2, a minimum height of 1 and at least five scans. It estimated
+noise by the standard deviation and baseline by the mean at the two peak
+edges. GC–EI deconvolution grouped at least six ions within 0.03 min at
+a minimum shape similarity of 0.65. The run covered the full 50 minutes
+and recovered 2,990 of the 3,200 occurrences after minute 30.
+[Executable
+batch](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/extdata/mzmine-gcei.mzbatch)
+
+We added mzmine’s GC aligner after deconvolution. It used the existing
+benchmark settings of 0.10 min RT tolerance, RT weight 0.5, 0.5 Da mass
+tolerance and a minimum NIST-weighted composite cosine of 0.70. Every
+aligned row counted towards the estimated rank, including groups
+observed in a single sample. For scoring, mzmine exported the individual
+spectra, retention times and areas with the aligned row IDs. The full
+run used 16 threads and a 12 GiB Java heap limit. [GC
+aligner](https://mzmine.github.io/mzmine_documentation/latest/module_docs/align_gcei/align_gc_ei.html)
+· [Group membership and
+recovery](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/mzmine-alignment.csv)
 
 eRah used a minimum peak width of 2 seconds. The xcms matched filter
 used a 2.6-second FWHM and a signal-to-noise threshold of 1.5. CAMERA
@@ -153,8 +161,7 @@ stacked scan-by-ion matrix is at most 550, its number of ion columns.
 |----|---:|---:|---:|---:|---:|
 | GCMSprime | 0.999982 | 0.095 \[0.041, 0.197\] | 0.9999995 | 0.995 | 0.999994 |
 | MS-DIAL | 0.700129 | 13.94 \[5.86, 26.39\] | 0.9925397 | 0.901 | 0.996864 |
-| mzmine GC-EI (Wavelet) | 0.982809 | 2.96 \[1.18, 7.49\] | 0.9998949 | 0.980 | — |
-| mzmine GC-EI (Local minimum) | 0.966560 | 6.41 \[2.51, 14.23\] | 0.9975148 | 0.874 | — |
+| mzmine GC-EI (Wavelet) | 0.961764 | 3.59 \[1.46, 9.56\] | 0.9985995 | 0.875 | — |
 | eRah | 0.853212 | 12.03 \[5.62, 25.70\] | 0.9957392 | 0.794 | 0.001678 |
 | AMDIS | 0.499773 | 20.74 \[14.34, 33.82\] | 0.9972175 | 0.894 | 0.970942 |
 | xcms + CAMERA | 0.951953 | 29.70 \[23.15, 38.41\] | 0.9807221 | 0.604 | 0.971638 |
@@ -256,8 +263,7 @@ bench <- system.file("benchmarks", package = "GCMSbenchmark", mustWork = TRUE)
 source(file.path(bench, "simulated-16.R"))
 directory <- "full-chromatograms"
 prepareFullBenchmark(directory)
-methods <- c("GCMSprime", "MS-DIAL", "mzmine", "mzmine-local-minimum", "MSHub", "AMDIS", "xcms+CAMERA", "eRah")
-control[["mzmine-local-minimum"]] <- control[["mzmine"]][c("exe", "user_file")]
+methods <- c("GCMSprime", "MS-DIAL", "mzmine", "MSHub", "AMDIS", "xcms+CAMERA", "eRah")
 for (m in methods) fitFullBenchmark(directory, m, control[[m]], ncores = 16L)
 for (m in methods) scoreFullBenchmark(directory, m)
 collectFullBenchmark(directory, methods, file.path(directory, "results"))
@@ -294,26 +300,26 @@ areas. Across its 8,000 true positives, GCMSprime’s median absolute area
 error was **0.095% \[0.041%, 0.197%\]**. AMDIS recovered 7,878 peaks
 with an error of 20.74% \[14.34%, 33.82%\] and called 9,122 extra peaks.
 Among the other six programs, mzmine GC-EI with the Wavelet resolver had
-the lowest median area error, 2.96% \[1.18%, 7.49%\], across its 4,372
-true positives (adjusted R² = 0.982809).
+the lowest median area error, 3.59% \[1.46%, 9.56%\], across its 7,570
+true positives (adjusted R² = 0.961764).
 
 GNPS/MSHub estimated **1,414 components**, a **41.4% overestimate**. Of
 those, 342 had no correctly matched occurrence. At the level of
 individual samples it made **12,184 false-positive calls** and missed
-821 true occurrences. mzmine returned 854 aligned groups with Wavelet
-and 768 with Local minimum, respectively 14.6% and 23.2% below the true
-compound count. The five per-sample workflows detected or grouped peaks
-within individual injections. Their sensitivity ranged from **52.5% to
-98.5%**, and each made between **185 and 11,685 false-positive calls**.
-The published settings and reciprocal-match rule apply to all counts
-below. [Benchmark design and scoring](#simulation-and-scoring) · [Factor
+821 true occurrences. mzmine returned 1,626 aligned groups, 62.6% above
+the true rank. Thirty-two true compounds matched more than one group,
+and six groups matched different compounds across injections. The five
+per-sample workflows detected or grouped peaks within individual
+injections. Their sensitivity ranged from **89.7% to 98.5%**, and each
+made between **832 and 11,685 false-positive calls**. The published
+settings and reciprocal-match rule apply to all counts below. [Benchmark
+design and scoring](#simulation-and-scoring) · [Factor
 assignments](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv)
 
 | Workflow | Which choices affect peak recovery? | Result on the 16 chromatograms | Median absolute area error, % \[P25, P75\] |
 |:---|:---|:---|---:|
 | **MS-DIAL** | Model peaks are detected within each chromatogram before alignment. Smoothing, peak-detection thresholds and the deconvolution window affect which weak or overlapping components yield spectra. [MS-DIAL GC–MS tutorial](https://github.com/systemsomicslab/mtbinfo.github.io/blob/master/MS-DIAL/tutorial.md) | 96.6% sensitivity and 11,685 false-positive calls. | 13.94 \[5.86, 26.39\] |
-| **mzmine GC-EI (Wavelet)** | Resolves ion peaks by a wavelet transform before GC-EI grouping by retention time and shape. [Wavelet resolver](https://mzmine.github.io/mzmine_documentation/latest/module_docs/featdet_resolver_wavelet/wavelet_resolver.html) | 4,372 correct occurrences, 264 false positives and 3,628 missed peaks. | 2.96 \[1.18, 7.49\] |
-| **mzmine GC-EI (Local minimum)** | Uses local minima to resolve each ion trace before the same GC-EI grouping. [GC-EI module](https://mzmine.github.io/mzmine_documentation/latest/module_docs/featdet_spectraldeconvolutiongc/spectraldeconvolutiongc.html) | 4,202 correct occurrences and the fewest false positives among the alternatives (185), with 3,798 missed peaks. | 6.41 \[2.51, 14.23\] |
+| **mzmine GC-EI (Wavelet)** | Wavelet resolves ion peaks within each injection. The GC aligner groups deconvolved peaks across injections by spectrum and retention time. [GC–EI alignment](https://mzmine.github.io/mzmine_documentation/latest/module_docs/align_gcei/align_gc_ei.html) | 7,570 correctly matched occurrences, 832 extra calls and 430 missed peaks. | 3.59 \[1.46, 9.56\] |
 | **eRah** | Filters and resolves each sample before aligning compounds. Minimum peak width and detection thresholds influence which local spectra survive deconvolution. [eRah manual](https://cran.r-project.org/web/packages/erah/vignettes/erah-manual.html) | Missed 828 true occurrences and made 5,615 false-positive calls. | 12.03 \[5.62, 25.70\] |
 | **AMDIS** | Representative ion traces supply the model peak shapes. Component width, resolution, sensitivity and shape settings affect splitting in crowded intervals. [NIST user guide](https://chemdata.nist.gov/mass-spc/amdis/docs/amdis.pdf) | Closest to GCMSprime on sensitivity (98.5%), with 122 missed occurrences and 9,122 false-positive calls. | 20.74 \[14.34, 33.82\] |
 | **xcms + CAMERA** | The matched filter detects individual ion peaks with a specified width and signal-to-noise cutoff. CAMERA then groups detected ions into pseudospectra. Peak detection errors can therefore propagate into spectral grouping. [CAMERA](https://doi.org/10.1021/ac202450g) | Missed 739 occurrences and made 890 false-positive calls. | 29.70 \[23.15, 38.41\] |
