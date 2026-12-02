@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">GCMSprime</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9015</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9016</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -155,7 +155,17 @@ common factorisation rank.</p>
 <td align="right">13.94 [5.86, 26.39]</td>
 </tr>
 <tr class="odd">
-<td>mzmine GC-EI</td>
+<td>mzmine GC-EI (Wavelet)</td>
+<td align="right">5.50</td>
+<td align="right">—</td>
+<td align="right">4,372 (54.65%)</td>
+<td align="right">264</td>
+<td align="right">3,628</td>
+<td align="right">43 / 80</td>
+<td align="right">2.96 [1.18, 7.49]</td>
+</tr>
+<tr class="even">
+<td>mzmine GC-EI (Local minimum)</td>
 <td align="right">6.92</td>
 <td align="right">—</td>
 <td align="right">4,202 (52.5%)</td>
@@ -164,7 +174,7 @@ common factorisation rank.</p>
 <td align="right">29 / 80</td>
 <td align="right">6.41 [2.51, 14.23]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>eRah</td>
 <td align="right">25.94</td>
 <td align="right">—</td>
@@ -174,7 +184,7 @@ common factorisation rank.</p>
 <td align="right">70 / 80</td>
 <td align="right">12.03 [5.62, 25.70]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>AMDIS</td>
 <td align="right">28.99</td>
 <td align="right">—</td>
@@ -184,7 +194,7 @@ common factorisation rank.</p>
 <td align="right">80 / 80</td>
 <td align="right">20.74 [14.34, 33.82]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>xcms + CAMERA</td>
 <td align="right">4.22</td>
 <td align="right">—</td>
@@ -194,7 +204,7 @@ common factorisation rank.</p>
 <td align="right">31 / 80</td>
 <td align="right">29.70 [23.15, 38.41]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MSHub</td>
 <td align="right">15.05</td>
 <td align="right">1,414</td>
@@ -206,6 +216,9 @@ common factorisation rank.</p>
 </tr>
 </tbody>
 </table>
+<p>The tables give both mzmine GC-EI resolvers. The seven-program
+figures use Wavelet, which recovered more true peaks in every
+sample.</p>
 <p>For each correctly matched peak we calculated the absolute difference
 between estimated and true area as a percentage of its true area.
 Brackets give the 25th and 75th percentiles across those peaks.</p>
@@ -219,8 +232,8 @@ includes any required input conversion or staging and the program’s
 native analysis. GCMSprime’s time includes reading and fitting an
 independent PSF standard, the coupled fit and native results export.
 Simulation, common-format result extraction and accuracy scoring are
-outside the timed comparison. One run per program gives a descriptive
-timing for these files and this machine.</p>
+outside the timed comparison. One run per configuration gives a
+descriptive timing for these files and this machine.</p>
 <p><a href="../reference/figures/simulated-16-performance.png"><img src="../reference/figures/simulated-16-performance.png" alt="Time per sample, sensitivity and precision for all seven workflows"></a></p>
 <div class="section level3">
 <h3 id="timing-boundaries">Timing boundaries<a class="anchor" aria-label="anchor" href="#timing-boundaries"></a>
@@ -252,30 +265,36 @@ timing for these files and this machine.</p>
 <td align="right">17.40</td>
 </tr>
 <tr class="odd">
-<td>mzmine GC-EI</td>
+<td>mzmine GC-EI (Wavelet)</td>
+<td align="right">2.32</td>
+<td align="right">3.18</td>
+<td align="right">5.53</td>
+</tr>
+<tr class="even">
+<td>mzmine GC-EI (Local minimum)</td>
 <td align="right">3.51</td>
 <td align="right">3.41</td>
 <td align="right">6.93</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>eRah</td>
 <td align="right">25.94</td>
 <td align="right">—</td>
 <td align="right">26.46</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>AMDIS</td>
 <td align="right">25.75</td>
 <td align="right">3.24</td>
 <td align="right">29.57</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>xcms + CAMERA</td>
 <td align="right">4.22</td>
 <td align="right">—</td>
 <td align="right">4.99</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MSHub</td>
 <td align="right">14.99</td>
 <td align="right">0.06</td>
@@ -315,6 +334,17 @@ The search compares changes to the original-ion GIC. It receives neither
 the expected number of compounds nor their spectra. The other programs
 used their local GC–EI workflows. The settings and software versions
 accompany the results.</p>
+<p>mzmine 4.11.0 processed the same chromatograms with two feature
+resolvers. Wavelet used a signal-to-noise threshold of 3, the standard
+deviation for noise, the mean of the peak edges for baseline, a minimum
+height of zero and at least four scans. Double-peak re-splitting, the
+dip filter and advanced settings were disabled. All other batch steps
+and scoring settings were identical. Wavelet gained 185 true occurrences
+and lost 15 recovered by Local minimum. It called 79 more false
+positives. Across the 4,187 occurrences recovered by both, median
+absolute area error fell from 6.39% to 2.86%. <a href="https://mzmine.github.io/mzmine_documentation/latest/module_docs/featdet_resolver_wavelet/wavelet_resolver.html" class="external-link">Wavelet
+settings</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/mzmine-resolvers.csv" class="external-link">Paired
+resolver results</a></p>
 <p>eRah used a minimum peak width of 2 seconds. The xcms matched filter
 used a 2.6-second FWHM and a signal-to-noise threshold of 1.5. CAMERA
 grouped peaks by FWHM with <code>perfwhm = 0.8</code> and required four
@@ -376,14 +406,22 @@ columns.</p>
 <td align="right">0.996864</td>
 </tr>
 <tr class="odd">
-<td>mzmine GC-EI</td>
+<td>mzmine GC-EI (Wavelet)</td>
+<td align="right">0.982809</td>
+<td align="right">2.96 [1.18, 7.49]</td>
+<td align="right">0.9998949</td>
+<td align="right">0.980</td>
+<td align="right">—</td>
+</tr>
+<tr class="even">
+<td>mzmine GC-EI (Local minimum)</td>
 <td align="right">0.966560</td>
 <td align="right">6.41 [2.51, 14.23]</td>
 <td align="right">0.9975148</td>
 <td align="right">0.874</td>
 <td align="right">—</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>eRah</td>
 <td align="right">0.853212</td>
 <td align="right">12.03 [5.62, 25.70]</td>
@@ -391,7 +429,7 @@ columns.</p>
 <td align="right">0.794</td>
 <td align="right">0.001678</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>AMDIS</td>
 <td align="right">0.499773</td>
 <td align="right">20.74 [14.34, 33.82]</td>
@@ -399,7 +437,7 @@ columns.</p>
 <td align="right">0.894</td>
 <td align="right">0.970942</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>xcms + CAMERA</td>
 <td align="right">0.951953</td>
 <td align="right">29.70 [23.15, 38.41]</td>
@@ -407,7 +445,7 @@ columns.</p>
 <td align="right">0.604</td>
 <td align="right">0.971638</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>MSHub</td>
 <td align="right">0.305059</td>
 <td align="right">15.42 [5.96, 35.47]</td>
@@ -466,20 +504,22 @@ per-compound table also gives the median estimated-to-true area ratio
 and mean matched profile cosine where available.</p>
 <table class="table">
 <colgroup>
-<col width="9%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
+<col width="8%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
 </colgroup>
 <thead><tr class="header">
 <th>Acid ID</th>
 <th align="right">GCMSprime</th>
 <th align="right">MS-DIAL</th>
-<th align="right">mzmine</th>
+<th align="right">mzmine Wavelet</th>
+<th align="right">mzmine Local minimum</th>
 <th align="right">eRah</th>
 <th align="right">AMDIS</th>
 <th align="right">xcms+CAMERA</th>
@@ -490,6 +530,7 @@ and mean matched profile cosine where available.</p>
 <td>250</td>
 <td align="right">8/8<br>0.151 [0.099, 0.242]</td>
 <td align="right">7/8<br>36.50 [24.78, 52.00]</td>
+<td align="right">8/8<br>2.33 [1.16, 3.99]</td>
 <td align="right">5/8<br>4.05 [3.70, 4.26]</td>
 <td align="right">5/8<br>56.46 [55.30, 73.08]</td>
 <td align="right">8/8<br>67.14 [52.06, 82.67]</td>
@@ -500,6 +541,7 @@ and mean matched profile cosine where available.</p>
 <td>311</td>
 <td align="right">8/8<br>0.085 [0.027, 0.141]</td>
 <td align="right">7/8<br>12.16 [10.62, 20.99]</td>
+<td align="right">7/8<br>23.55 [16.33, 28.00]</td>
 <td align="right">3/8<br>22.35 [20.84, 28.14]</td>
 <td align="right">7/8<br>48.18 [44.66, 51.21]</td>
 <td align="right">8/8<br>61.94 [57.53, 91.21]</td>
@@ -510,6 +552,7 @@ and mean matched profile cosine where available.</p>
 <td>372</td>
 <td align="right">8/8<br>0.176 [0.066, 0.255]</td>
 <td align="right">8/8<br>23.53 [5.92, 43.39]</td>
+<td align="right">7/8<br>7.19 [5.40, 15.52]</td>
 <td align="right">6/8<br>5.81 [1.18, 10.68]</td>
 <td align="right">6/8<br>52.75 [45.69, 56.43]</td>
 <td align="right">8/8<br>49.24 [42.57, 53.68]</td>
@@ -520,6 +563,7 @@ and mean matched profile cosine where available.</p>
 <td>433</td>
 <td align="right">8/8<br>0.185 [0.071, 0.270]</td>
 <td align="right">7/8<br>16.85 [10.16, 72.61]</td>
+<td align="right">7/8<br>10.54 [7.48, 42.88]</td>
 <td align="right">4/8<br>48.25 [40.42, 54.93]</td>
 <td align="right">8/8<br>52.84 [38.72, 69.54]</td>
 <td align="right">8/8<br>63.95 [26.48, 79.87]</td>
@@ -530,6 +574,7 @@ and mean matched profile cosine where available.</p>
 <td>494</td>
 <td align="right">8/8<br>0.211 [0.122, 0.303]</td>
 <td align="right">7/8<br>31.99 [24.55, 34.03]</td>
+<td align="right">7/8<br>6.92 [6.61, 10.09]</td>
 <td align="right">4/8<br>22.02 [19.99, 24.17]</td>
 <td align="right">7/8<br>46.95 [43.03, 52.18]</td>
 <td align="right">8/8<br>64.35 [45.47, 76.66]</td>
@@ -540,6 +585,7 @@ and mean matched profile cosine where available.</p>
 <td>556</td>
 <td align="right">8/8<br>0.102 [0.082, 0.141]</td>
 <td align="right">7/8<br>12.86 [10.31, 23.68]</td>
+<td align="right">7/8<br>10.40 [7.83, 11.01]</td>
 <td align="right">7/8<br>22.07 [16.59, 25.68]</td>
 <td align="right">8/8<br>28.19 [23.15, 36.62]</td>
 <td align="right">8/8<br>60.58 [50.29, 66.03]</td>
@@ -551,6 +597,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">8/8<br>0.082 [0.015, 0.205]</td>
 <td align="right">8/8<br>22.38 [16.97, 32.19]</td>
 <td align="right">0/8<br>—</td>
+<td align="right">0/8<br>—</td>
 <td align="right">8/8<br>61.54 [44.05, 88.62]</td>
 <td align="right">8/8<br>56.40 [44.66, 62.70]</td>
 <td align="right">2/8<br>51.23 [50.91, 51.56]</td>
@@ -560,6 +607,7 @@ and mean matched profile cosine where available.</p>
 <td>678</td>
 <td align="right">8/8<br>0.106 [0.047, 0.202]</td>
 <td align="right">8/8<br>49.25 [13.80, 83.47]</td>
+<td align="right">0/8<br>—</td>
 <td align="right">0/8<br>—</td>
 <td align="right">8/8<br>49.37 [47.50, 56.97]</td>
 <td align="right">8/8<br>65.70 [48.06, 72.36]</td>
@@ -571,6 +619,7 @@ and mean matched profile cosine where available.</p>
 <td align="right">8/8<br>0.141 [0.095, 0.261]</td>
 <td align="right">7/8<br>42.56 [30.68, 54.52]</td>
 <td align="right">0/8<br>—</td>
+<td align="right">0/8<br>—</td>
 <td align="right">7/8<br>40.08 [33.87, 48.35]</td>
 <td align="right">8/8<br>50.03 [40.48, 71.23]</td>
 <td align="right">2/8<br>51.67 [47.52, 55.83]</td>
@@ -580,6 +629,7 @@ and mean matched profile cosine where available.</p>
 <td>800</td>
 <td align="right">8/8<br>0.190 [0.101, 0.309]</td>
 <td align="right">7/8<br>30.51 [22.21, 36.39]</td>
+<td align="right">0/8<br>—</td>
 <td align="right">0/8<br>—</td>
 <td align="right">6/8<br>46.06 [28.58, 63.04]</td>
 <td align="right">8/8<br>60.69 [40.28, 73.48]</td>
@@ -622,7 +672,8 @@ setup and control list</a>.</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">bench</span>, <span class="st">"simulated-16.R"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">directory</span> <span class="op">&lt;-</span> <span class="st">"full-chromatograms"</span></span>
 <span><span class="fu">prepareFullBenchmark</span><span class="op">(</span><span class="va">directory</span><span class="op">)</span></span>
-<span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCMSprime"</span>, <span class="st">"MS-DIAL"</span>, <span class="st">"mzmine"</span>, <span class="st">"MSHub"</span>, <span class="st">"AMDIS"</span>, <span class="st">"xcms+CAMERA"</span>, <span class="st">"eRah"</span><span class="op">)</span></span>
+<span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"GCMSprime"</span>, <span class="st">"MS-DIAL"</span>, <span class="st">"mzmine"</span>, <span class="st">"mzmine-local-minimum"</span>, <span class="st">"MSHub"</span>, <span class="st">"AMDIS"</span>, <span class="st">"xcms+CAMERA"</span>, <span class="st">"eRah"</span><span class="op">)</span></span>
+<span><span class="va">control</span><span class="op">[[</span><span class="st">"mzmine-local-minimum"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">control</span><span class="op">[[</span><span class="st">"mzmine"</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"exe"</span>, <span class="st">"user_file"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">m</span> <span class="kw">in</span> <span class="va">methods</span><span class="op">)</span> <span class="fu">fitFullBenchmark</span><span class="op">(</span><span class="va">directory</span>, <span class="va">m</span>, <span class="va">control</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span>, ncores <span class="op">=</span> <span class="fl">16L</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">m</span> <span class="kw">in</span> <span class="va">methods</span><span class="op">)</span> <span class="fu">scoreFullBenchmark</span><span class="op">(</span><span class="va">directory</span>, <span class="va">m</span><span class="op">)</span></span>
 <span><span class="fu">collectFullBenchmark</span><span class="op">(</span><span class="va">directory</span>, <span class="va">methods</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">directory</span>, <span class="st">"results"</span><span class="op">)</span><span class="op">)</span></span>
@@ -649,9 +700,9 @@ sensitivity, the fewest false-positive calls and the most accurate peak
 areas. Across its 8,000 true positives, GCMSprime’s median absolute area
 error was <strong>0.095% [0.041%, 0.197%]</strong>. AMDIS recovered
 7,878 peaks with an error of 20.74% [14.34%, 33.82%] and called 9,122
-extra peaks. Among the other six programs, mzmine GC-EI had the lowest
-median area error, 6.41% [2.51%, 14.23%], across its 4,202 true
-positives (adjusted R² = 0.966560).</p>
+extra peaks. Among the other six programs, mzmine GC-EI with the Wavelet
+resolver had the lowest median area error, 2.96% [1.18%, 7.49%], across
+its 4,372 true positives (adjusted R² = 0.982809).</p>
 <p>GNPS/MSHub was the only other tested workflow to return a batch
 component count. It estimated <strong>1,414 components</strong>, a
 <strong>41.4% overestimate</strong>. Of those, 342 had no correctly
@@ -690,17 +741,26 @@ GC–MS tutorial</a>
 <td align="right">13.94 [5.86, 26.39]</td>
 </tr>
 <tr class="even">
-<td align="left"><strong>mzmine GC-EI</strong></td>
-<td align="left">Groups previously detected ion peaks by retention time
-and shape. The grouping tolerances and minimum ion count affect which
-components reach the peak list. <a href="https://mzmine.github.io/mzmine_documentation/latest/module_docs/featdet_spectraldeconvolutiongc/spectraldeconvolutiongc.html" class="external-link">GC-EI
-module</a>
+<td align="left"><strong>mzmine GC-EI (Wavelet)</strong></td>
+<td align="left">Resolves ion peaks by a wavelet transform before GC-EI
+grouping by retention time and shape. <a href="https://mzmine.github.io/mzmine_documentation/latest/module_docs/featdet_resolver_wavelet/wavelet_resolver.html" class="external-link">Wavelet
+resolver</a>
 </td>
-<td align="left">The fewest false-positive calls among the alternatives
-(185) and the most missed peaks (3,798).</td>
-<td align="right">6.41 [2.51, 14.23]</td>
+<td align="left">4,372 correct occurrences, 264 false positives and
+3,628 missed peaks.</td>
+<td align="right">2.96 [1.18, 7.49]</td>
 </tr>
 <tr class="odd">
+<td align="left"><strong>mzmine GC-EI (Local minimum)</strong></td>
+<td align="left">Uses local minima to resolve each ion trace before the
+same GC-EI grouping. <a href="https://mzmine.github.io/mzmine_documentation/latest/module_docs/featdet_spectraldeconvolutiongc/spectraldeconvolutiongc.html" class="external-link">GC-EI
+module</a>
+</td>
+<td align="left">4,202 correct occurrences and the fewest false
+positives among the alternatives (185), with 3,798 missed peaks.</td>
+<td align="right">6.41 [2.51, 14.23]</td>
+</tr>
+<tr class="even">
 <td align="left"><strong>eRah</strong></td>
 <td align="left">Filters and resolves each sample before aligning
 compounds. Minimum peak width and detection thresholds influence which
@@ -711,7 +771,7 @@ manual</a>
 false-positive calls.</td>
 <td align="right">12.03 [5.62, 25.70]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><strong>AMDIS</strong></td>
 <td align="left">Representative ion traces supply the model peak shapes.
 Component width, resolution, sensitivity and shape settings affect
@@ -722,7 +782,7 @@ guide</a>
 missed occurrences and 9,122 false-positive calls.</td>
 <td align="right">20.74 [14.34, 33.82]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><strong>xcms + CAMERA</strong></td>
 <td align="left">The matched filter detects individual ion peaks with a
 specified width and signal-to-noise cutoff. CAMERA then groups detected
@@ -733,7 +793,7 @@ into spectral grouping. <a href="https://doi.org/10.1021/ac202450g" class="exter
 calls.</td>
 <td align="right">29.70 [23.15, 38.41]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><strong>GNPS/MSHub</strong></td>
 <td align="left">NMF separates compounds using aligned peak integrals
 across samples. Integration discards the scan-by-scan shapes that can

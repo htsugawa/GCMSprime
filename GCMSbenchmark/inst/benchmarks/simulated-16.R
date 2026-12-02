@@ -114,6 +114,7 @@ prepareFullBenchmark <- function(directory, background_file = system.file(
 # Run once per program. No scoring information enters this function.
 fitFullBenchmark <- function(directory, method, control = list(), ncores = 16L) {
   methods <- c(GCMSprime = "gcmsprime", `MS-DIAL` = "msdial", mzmine = "mzmine",
+    `mzmine-local-minimum` = "mzmine",
     eRah = "erah", AMDIS = "amdis", `xcms+CAMERA` = "xcms_camera", MSHub = "mshub")
   if (is.null(control)) control <- list()
   stopifnot(length(method) == 1L, method %in% names(methods), is.list(control),
@@ -148,6 +149,8 @@ fitFullBenchmark <- function(directory, method, control = list(), ncores = 16L) 
     result$calibration <- calibration_s
   } else {
     defaults <- switch(method,
+      "mzmine-local-minimum" = list(batch = system.file("extdata", "mzmine-gcei-local-minimum.mzbatch",
+        package = "GCMSbenchmark", mustWork = TRUE)),
       "MS-DIAL" = list(method_file = system.file("benchmarks", "msdial-simulated-16.txt",
          package = "GCMSbenchmark", mustWork = TRUE)),
       eRah = list(deconvolution = list(min.peak.width = 2, min.peak.height = 20, noise.threshold = 3),
@@ -186,7 +189,8 @@ scoreFullBenchmark <- function(directory, method, output_dir = file.path(directo
   settings <- readRDS(file.path(directory, "settings.rds"))
   run <- file.path(directory, "runs", method)
   record <- readRDS(file.path(run, "raw.rds"))
-  record <- utils::getFromNamespace("tic_units", "GCMSbenchmark")(record, method, files)
+  engine <- if (method == "mzmine-local-minimum") "mzmine" else method
+  record <- utils::getFromNamespace("tic_units", "GCMSbenchmark")(record, engine, files)
   fit <- structure(list(methods = setNames(list(record), method), files = files),
                    class = "GCMSbenchmark")
   fit <- GCMSbenchmark::scoreGCMSbenchmark(fit, truth, reference = reference,

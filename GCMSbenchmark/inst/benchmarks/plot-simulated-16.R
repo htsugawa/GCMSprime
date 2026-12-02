@@ -4,12 +4,27 @@ plotBenchmark16 <- function(results, output_dir = results) {
   matches <- read_table("matches.csv")
   hits <- read_table("spectral-hits.csv")
   truth <- read_table("truth-peaks.csv")
-  methods <- summary$method[summary$status == "ok"]
+  # Use one row per program in figures. The tables retain both mzmine settings.
+  has_wavelet <- any(summary$method == "mzmine" & summary$status == "ok")
+  has_local <- any(summary$method == "mzmine-local-minimum" & summary$status == "ok")
+  if (has_wavelet && has_local)
+    summary <- summary[summary$method != "mzmine-local-minimum", , drop = FALSE]
+  summary <- summary[summary$status == "ok", , drop = FALSE]
+  methods <- summary$method
+  hits <- hits[hits$method %in% methods, , drop = FALSE]
   if (!length(methods)) stop("No successful benchmark runs to plot.")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
   labels <- c(GCMSprime = "GCMSprime", "MS-DIAL" = "MS-DIAL", mzmine = "mzmine GC-EI",
     eRah = "eRah", AMDIS = "AMDIS", "xcms+CAMERA" = "xcms + CAMERA", MSHub = "MSHub")
+  if (has_local) {
+    if (has_wavelet) {
+      labels["mzmine"] <- "mzmine (Wavelet)"
+    } else {
+      names(labels)[names(labels) == "mzmine"] <- "mzmine-local-minimum"
+      labels["mzmine-local-minimum"] <- "mzmine (Local minimum)"
+    }
+  }
   colour <- stats::setNames(scales::hue_pal(l = 48, c = 82)(length(labels)), names(labels))
   fill <- stats::setNames(scales::hue_pal(l = 88, c = 42)(length(labels)), names(labels))
   area_band_colour <- "#d9d9d9"

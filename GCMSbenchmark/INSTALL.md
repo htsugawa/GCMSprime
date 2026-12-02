@@ -64,7 +64,7 @@ control[["MS-DIAL"]]$netcdf <- "C:/tools/netCDF/bin"
 Install the mzmine distribution for your operating system. It includes its
 Java runtime. Open the application once and complete registration and sign-in
 under Users. The console needs an available licence for the account.
-The published batch was verified with mzmine 4.11.
+Both benchmark batches were verified with mzmine 4.11.0. The default `mzmine-gcei.mzbatch` uses Wavelet. To use Local minimum, set `control$mzmine$batch` to `system.file("extdata", "mzmine-gcei-local-minimum.mzbatch", package = "GCMSbenchmark")`.
 
 ```r
 control$mzmine <- list(

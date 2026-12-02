@@ -197,10 +197,9 @@
         <parameter name="Clear previous RT corrections">true</parameter>
         <parameter name="Allow single scan chromatograms"/>
     </batchstep>
-    <batchstep method="io.github.mzmine.modules.dataprocessing.featdet_chromatogramdeconvolution.minimumsearch.MinimumSearchFeatureResolverModule" module_name="Local minimum feature resolver" parameter_version="2">
+    <batchstep method="io.mzio.mzminepro.modules.featdet_resolving.wavelet.WaveletResolverModule" module_name="Wavelet feature resolver (experimental)" parameter_version="2">
         <parameter name="Feature lists" type="BATCH_LAST_FEATURELISTS"/>
-        <parameter name="Suffix">r</parameter>
-        <parameter name="Original feature list">REMOVE</parameter>
+        <parameter name="Dimension">Retention time</parameter>
         <parameter name="MS/MS scan pairing" selected="false">
             <parameter name="MS1 to MS2 precursor tolerance (m/z)">
                 <absolutetolerance>0.01</absolutetolerance>
@@ -218,17 +217,70 @@
                 <parameter name="Group iterative MS2s" selected="false">mainQuantFile</parameter>
             </parameter>
         </parameter>
-        <parameter name="Dimension">Retention time</parameter>
-        <parameter name="Chromatographic threshold">0.663</parameter>
-        <parameter name="Minimum search range RT/Mobility (absolute)">0.05000000074505806</parameter>
-        <parameter name="Minimum relative height">0.0</parameter>
-        <parameter name="Minimum absolute height">0.0</parameter>
-        <parameter name="Min ratio of peak top/edge">1.8</parameter>
-        <parameter name="Peak duration range (min/mobility)">
-            <min>0.0</min>
-            <max>1.5000000223517418</max>
-        </parameter>
+        <parameter name="Signal to noise (SNR) threshold">3.0</parameter>
+        <parameter name="Re-split unresolved double peaks" selected="false">1.5</parameter>
+        <parameter name="Minimum height">0.0</parameter>
+        <parameter name="Noise calculation">standard_deviation</parameter>
+        <parameter name="Baseline estimation">edge_average</parameter>
+        <parameter name="Dip filter">false</parameter>
         <parameter name="Minimum scans (data points)">4</parameter>
+        <parameter name="Suffix">r</parameter>
+        <parameter name="Original feature list">KEEP</parameter>
+        <parameter name="Advanced" selected="false">
+            <parameter name="Scales" selected="default">
+                <custom_setting>0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0, 10.0</custom_setting>
+                <actual_value>0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0, 10.0</actual_value>
+            </parameter>
+            <parameter name="Noise window factor" selected="default">
+                <custom_setting>3.0</custom_setting>
+                <actual_value>3.0</actual_value>
+            </parameter>
+            <parameter name="Required fitting scales" selected="default">
+                <custom_setting>2</custom_setting>
+                <actual_value>2</actual_value>
+            </parameter>
+            <parameter name="Apply robustness iteration">default</parameter>
+            <parameter name="Edge detection" selected_item="abs_min_jag_window_fwhm">
+                <module name="local_minimum">
+                    <parameter name="Sign changes per N points">2.0</parameter>
+                </module>
+                <module name="absolute_minimum"/>
+                <module name="slope">
+                    <parameter name="Additional window size">1</parameter>
+                    <parameter name="Sign changes per N points">2.0</parameter>
+                </module>
+                <module name="abs_min_fwhm">
+                    <parameter name="FWHM factor">8.0</parameter>
+                    <parameter name="Cut intensity fraction">0.1</parameter>
+                </module>
+                <module name="abs_min_jag">
+                    <parameter name="Sign changes per N points">2.0</parameter>
+                </module>
+                <module name="abs_min_jag_window">
+                    <parameter name="Sign changes per N points">2.0</parameter>
+                    <parameter name="Sign change window factor">3.0</parameter>
+                </module>
+                <module name="abs_min_jag_window_fwhm">
+                    <parameter name="Sign changes per N points">2.0</parameter>
+                    <parameter name="Sign change window factor">3.0</parameter>
+                    <parameter name="FWHM factor">8.0</parameter>
+                    <parameter name="Cut intensity fraction">0.1</parameter>
+                </module>
+                <module name="norm_slope">
+                    <parameter name="Additional window size">1</parameter>
+                    <parameter name="Minimum normalized slope">0.001</parameter>
+                </module>
+            </parameter>
+            <parameter name="Allow sign changes every N points" selected="default">
+                <custom_setting>2</custom_setting>
+                <actual_value>2</actual_value>
+            </parameter>
+            <parameter name="Maximum ratio of similar height signals in background" selected="default">
+                <custom_setting>0.1</custom_setting>
+                <actual_value>0.1</actual_value>
+            </parameter>
+            <parameter name="Saturation filter">default</parameter>
+        </parameter>
     </batchstep>
     <batchstep method="io.github.mzmine.modules.dataprocessing.featdet_spectraldeconvolutiongc.SpectralDeconvolutionGCModule" module_name="GC-EI spectral deconvolution" parameter_version="2">
         <parameter name="Feature lists" type="BATCH_LAST_FEATURELISTS"/>
