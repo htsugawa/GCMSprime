@@ -156,14 +156,14 @@ We simulated **16 full chromatograms** of **10,000 scans × 550 ion channels** (
 
 **GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives**, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took **29.03 seconds per sample** for the 88 million ion measurements and peaked at **6.77 GiB** of sampled process-tree working memory.
 
-GNPS/MSHub estimated 1,414 shared components, 41.4% above the generating rank. The other five workflows report per-sample peaks or aligned feature groups. A dash indicates that the workflow reports no common factorisation rank.
+GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For mzmine, the estimated rank is the number of aligned feature groups in its quantification table before library matching. A dash marks workflows for which we report only sample-level peak recovery.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % [P25, P75] |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | GCMSprime | 29.03 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 [0.041, 0.197] |
 | MS-DIAL | 16.02 | — | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 | 13.94 [5.86, 26.39] |
-| mzmine GC-EI (Wavelet) | 5.50 | — | 4,372 (54.65%) | 264 | 3,628 | 43 / 80 | 2.96 [1.18, 7.49] |
-| mzmine GC-EI (Local minimum) | 6.92 | — | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 | 6.41 [2.51, 14.23] |
+| mzmine GC-EI (Wavelet) | 5.50 | 854 (aligned groups) | 4,372 (54.65%) | 264 | 3,628 | 43 / 80 | 2.96 [1.18, 7.49] |
+| mzmine GC-EI (Local minimum) | 6.92 | 768 (aligned groups) | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 | 6.41 [2.51, 14.23] |
 | eRah | 25.94 | — | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 [5.62, 25.70] |
 | AMDIS | 28.99 | — | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 | 20.74 [14.34, 33.82] |
 | xcms + CAMERA | 4.22 | — | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 [23.15, 38.41] |
@@ -207,7 +207,7 @@ On the 16 chromatograms the blind fit showed smooth, monotonic descent in the or
 
 In the seven workflows tested, GCMSprime obtained the highest sensitivity, the fewest false-positive calls and the most accurate peak areas. Across its 8,000 true positives, GCMSprime’s median absolute area error was **0.095% [0.041%, 0.197%]**. AMDIS recovered 7,878 peaks with an error of 20.74% [14.34%, 33.82%] and called 9,122 extra peaks. Among the other six programs, mzmine GC-EI with the Wavelet resolver had the lowest median area error, 2.96% [1.18%, 7.49%], across its 4,372 true positives (adjusted R² = 0.982809).
 
-GNPS/MSHub was the only other tested workflow to report a batch component count. It estimated **1,414 components** (41.4% above the true rank), missed 821 occurrences and made **12,184 false-positive peak calls**. The five workflows that deconvolved or grouped peaks per sample achieved **52.5–98.5% sensitivity** and made **185–11,685 false-positive calls** each. Even AMDIS, the closest on sensitivity, missed 122 peaks and made 9,122 false-positive calls. Peak widths, detection thresholds and ion-grouping settings are among the choices that affect these results. [Benchmark counts, scoring and settings](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#comparison-with-other-software)
+GNPS/MSHub estimated **1,414 components** (41.4% above the true rank), missed 821 occurrences and made **12,184 false-positive peak calls**. mzmine returned 854 aligned groups with Wavelet and 768 with Local minimum, respectively 14.6% and 23.2% below the true compound count. The five workflows that deconvolved or grouped peaks per sample achieved **52.5–98.5% sensitivity** and made **185–11,685 false-positive calls** each. Even AMDIS, the closest on sensitivity, missed 122 peaks and made 9,122 false-positive calls. Peak widths, detection thresholds and ion-grouping settings are among the choices that affect these results. [Benchmark counts, scoring and settings](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#comparison-with-other-software)
 
 ### Matrix and tensor factorisation approaches
 

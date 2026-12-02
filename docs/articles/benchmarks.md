@@ -19,17 +19,18 @@ physical cores and 16 logical processors, the fit took **29.03 seconds
 per sample** for the 88 million ion measurements and peaked at **6.77
 GiB** of sampled process-tree working memory.
 
-GNPS/MSHub estimated 1,414 shared components, 41.4% above the generating
-rank. The other five workflows report per-sample peaks or aligned
-feature groups. A dash indicates that the workflow reports no common
-factorisation rank.
+GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
+factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For
+mzmine, the estimated rank is the number of aligned feature groups in
+its quantification table before library matching. A dash marks workflows
+for which we report only sample-level peak recovery.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
 |----|---:|---:|---:|---:|---:|---:|---:|
 | GCMSprime | 29.03 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 \[0.041, 0.197\] |
 | MS-DIAL | 16.02 | — | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 | 13.94 \[5.86, 26.39\] |
-| mzmine GC-EI (Wavelet) | 5.50 | — | 4,372 (54.65%) | 264 | 3,628 | 43 / 80 | 2.96 \[1.18, 7.49\] |
-| mzmine GC-EI (Local minimum) | 6.92 | — | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 | 6.41 \[2.51, 14.23\] |
+| mzmine GC-EI (Wavelet) | 5.50 | 854 (aligned groups) | 4,372 (54.65%) | 264 | 3,628 | 43 / 80 | 2.96 \[1.18, 7.49\] |
+| mzmine GC-EI (Local minimum) | 6.92 | 768 (aligned groups) | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 | 6.41 \[2.51, 14.23\] |
 | eRah | 25.94 | — | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
 | AMDIS | 28.99 | — | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 | 20.74 \[14.34, 33.82\] |
 | xcms + CAMERA | 4.22 | — | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 \[23.15, 38.41\] |
@@ -110,10 +111,12 @@ resolvers. Wavelet used a signal-to-noise threshold of 3, the standard
 deviation for noise, the mean of the peak edges for baseline, a minimum
 height of zero and at least four scans. Double-peak re-splitting, the
 dip filter and advanced settings were disabled. All other batch steps
-and scoring settings were identical. Wavelet gained 185 true occurrences
-and lost 15 recovered by Local minimum. It called 79 more false
-positives. Across the 4,187 occurrences recovered by both, median
-absolute area error fell from 6.39% to 2.86%. [Wavelet
+and scoring settings were identical. Wavelet matched 596 distinct
+reference compounds in at least one sample and Local minimum matched
+594. Wavelet gained 185 true occurrences and lost 15 recovered by Local
+minimum. It called 79 more false positives. Across the 4,187 occurrences
+recovered by both, median absolute area error fell from 6.39% to 2.86%.
+[Wavelet
 settings](https://mzmine.github.io/mzmine_documentation/latest/module_docs/featdet_resolver_wavelet/wavelet_resolver.html)
 · [Paired resolver
 results](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/mzmine-resolvers.csv)
@@ -292,16 +295,16 @@ Among the other six programs, mzmine GC-EI with the Wavelet resolver had
 the lowest median area error, 2.96% \[1.18%, 7.49%\], across its 4,372
 true positives (adjusted R² = 0.982809).
 
-GNPS/MSHub was the only other tested workflow to return a batch
-component count. It estimated **1,414 components**, a **41.4%
-overestimate**. Of those, 342 had no correctly matched occurrence. At
-the level of individual samples it made **12,184 false-positive calls**
-and missed 821 true occurrences. The five per-sample workflows produced
-peak lists or aligned features without estimating a common factorisation
-rank. Their sensitivity ranged from **52.5% to 98.5%**, and each made
-between **185 and 11,685 false-positive calls**. The published settings
-and reciprocal-match rule apply to all counts below. [Benchmark design
-and scoring](#simulation-and-scoring) · [Factor
+GNPS/MSHub estimated **1,414 components**, a **41.4% overestimate**. Of
+those, 342 had no correctly matched occurrence. At the level of
+individual samples it made **12,184 false-positive calls** and missed
+821 true occurrences. mzmine returned 854 aligned groups with Wavelet
+and 768 with Local minimum, respectively 14.6% and 23.2% below the true
+compound count. The five per-sample workflows detected or grouped peaks
+within individual injections. Their sensitivity ranged from **52.5% to
+98.5%**, and each made between **185 and 11,685 false-positive calls**.
+The published settings and reciprocal-match rule apply to all counts
+below. [Benchmark design and scoring](#simulation-and-scoring) · [Factor
 assignments](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv)
 
 | Workflow | Which choices affect peak recovery? | Result on the 16 chromatograms | Median absolute area error, % \[P25, P75\] |

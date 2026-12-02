@@ -101,10 +101,12 @@ TP, FP, FN and the number of matched pairs.
 
 For simulations, \code{true_rank} counts distinct compound IDs with positive
 true area in at least one sample. Use consistent compound IDs across samples.
-\code{estimated_rank} counts fitted GCMSprime or MSHub factors.
-\code{rank_exact} is true when the two counts agree. Other workflows can
-report aligned feature counts in \code{shared}. A missing rank is reported
-as \code{NA}. Peak calls and recovery are counted separately in each sample.
+\code{estimated_rank} counts fitted GCMSprime or MSHub factors. For mzmine
+it counts the aligned feature groups in the quantification table, or peaks
+for a single sample. These estimates are independent of reference matching.
+\code{rank_exact} is true when the estimated and true counts agree.
+Other workflows can report alignment counts in \code{shared}. A missing
+rank is reported as \code{NA}. Peak calls and recovery are counted per sample.
 
 \code{spectral_F1} is the arithmetic mean of within-spectrum ion-support F1
 across correctly matched true occurrences. An ion is present when its positive

@@ -197,9 +197,9 @@ score_row <- function(method,fit,truth,pairs,n_samples,true_rank) {
   n <- if(ok) nrow(fit$peaks) else NA_integer_
   ntruth <- if (is.null(truth)) NA_integer_ else sum(lengths(lapply(truth,`[[`,"id")))
   estimated_rank <- NA_integer_
-  if (ok && method %in% c("GCMSprime","MSHub")) {
+  if (ok && method %in% c("GCMSprime","MSHub","mzmine","mzmine-local-minimum")) {
     estimated_rank <- optional(fit$shared,NA_integer_)
-    if (method=="GCMSprime" && n_samples==1L && is.na(estimated_rank))
+    if (n_samples==1L && method!="MSHub" && is.na(estimated_rank))
       estimated_rank <- n
   }
   scored <- ok && !is.na(ntruth)

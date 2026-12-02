@@ -36,6 +36,17 @@ both <- c(truth,list(second=truth$sample))
 y$methods$GCMSprime$shared <- 2L
 joint <- scoreGCMSbenchmark(y,both)$summary
 stopifnot(joint$true_rank==2L,joint$estimated_rank==2L,isTRUE(joint$rank_exact))
+# Both mzmine resolver labels report the unfiltered alignment count.
+for (resolver in c("mzmine", "mzmine-local-minimum")) {
+  aligned <- y
+  names(aligned$methods) <- resolver
+  aligned$methods[[resolver]]$shared <- 5L
+  scored <- scoreGCMSbenchmark(aligned, both)$summary
+  blind <- scoreGCMSbenchmark(aligned)$summary
+  stopifnot(scored$estimated_rank == 5L, scored$TP == 2L,
+            identical(scored$rank_exact, FALSE), blind$estimated_rank == 5L,
+            is.na(blind$rank_exact))
+}
 missing_truth <- scoreGCMSbenchmark(y)$summary
 stopifnot(is.na(missing_truth$true_rank),is.na(missing_truth$rank_exact))
 

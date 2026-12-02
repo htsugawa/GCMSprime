@@ -98,6 +98,10 @@ plotBenchmark16 <- function(results, output_dir = results) {
         "black", area_band_colour, reference_colour),
       pch = c(16, NA, 15, NA), lty = c(NA, 1, NA, 2), lwd = c(NA, 2.3, NA, 1.65),
       pt.cex = c(1.30, 1, 1.45, 1))
+    mzmine_rank <- summary$method %in% c("mzmine", "mzmine-local-minimum") &
+      is.finite(summary$estimated_rank)
+    if (any(mzmine_rank))
+      graphics::text(.5, .17, "mzmine rank counts aligned feature groups", cex = .95)
     graphics::mtext(expression(log[10]*"(true peak area, integrated counts)"),
       1, outer = TRUE, line = 0.55, cex = 1.2)
     graphics::mtext(expression(log[10]*"(estimated peak area, integrated counts)"),
@@ -270,7 +274,12 @@ benchmark16Performance <- function(summary, labels, colour, draw) {
     graphics::plot(NA, xlim = c(0, 102), ylim = range(y) + c(-.6, .6), yaxt = "n",
       xlab = "Percent", ylab = "", main = "Occurrence recovery")
     graphics::grid(nx = NULL, ny = NA, col = "#e5ebee", lty = 1)
-    graphics::axis(2, at = y, labels = labels[z$method], tick = FALSE, cex.axis = .9)
+    recovery_labels <- unname(labels[z$method])
+    ranked <- is.finite(z$estimated_rank) & is.finite(z$true_rank)
+    recovery_labels[ranked] <- sprintf("%s\nrank %s / %s", recovery_labels[ranked],
+      format(z$estimated_rank[ranked], big.mark = ",", trim = TRUE),
+      format(z$true_rank[ranked], big.mark = ",", trim = TRUE))
+    graphics::axis(2, at = y, labels = recovery_labels, tick = FALSE, cex.axis = .82)
     graphics::segments(recall, y, precision, y, col = colour[z$method], lwd = 2)
     graphics::points(recall, y, pch = 16, col = colour[z$method], cex = 1.35)
     graphics::points(precision, y, pch = 1, col = "#14273b", cex = 1.35)

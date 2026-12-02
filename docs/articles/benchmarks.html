@@ -108,10 +108,11 @@ Windows laptop with eight physical cores and 16 logical processors, the
 fit took <strong>29.03 seconds per sample</strong> for the 88 million
 ion measurements and peaked at <strong>6.77 GiB</strong> of sampled
 process-tree working memory.</p>
-<p>GNPS/MSHub estimated 1,414 shared components, 41.4% above the
-generating rank. The other five workflows report per-sample peaks or
-aligned feature groups. A dash indicates that the workflow reports no
-common factorisation rank.</p>
+<p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
+factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For
+mzmine, the estimated rank is the number of aligned feature groups in
+its quantification table before library matching. A dash marks workflows
+for which we report only sample-level peak recovery.</p>
 <table class="table">
 <colgroup>
 <col width="9%">
@@ -157,7 +158,7 @@ common factorisation rank.</p>
 <tr class="odd">
 <td>mzmine GC-EI (Wavelet)</td>
 <td align="right">5.50</td>
-<td align="right">—</td>
+<td align="right">854 (aligned groups)</td>
 <td align="right">4,372 (54.65%)</td>
 <td align="right">264</td>
 <td align="right">3,628</td>
@@ -167,7 +168,7 @@ common factorisation rank.</p>
 <tr class="even">
 <td>mzmine GC-EI (Local minimum)</td>
 <td align="right">6.92</td>
-<td align="right">—</td>
+<td align="right">768 (aligned groups)</td>
 <td align="right">4,202 (52.5%)</td>
 <td align="right">185</td>
 <td align="right">3,798</td>
@@ -339,10 +340,12 @@ resolvers. Wavelet used a signal-to-noise threshold of 3, the standard
 deviation for noise, the mean of the peak edges for baseline, a minimum
 height of zero and at least four scans. Double-peak re-splitting, the
 dip filter and advanced settings were disabled. All other batch steps
-and scoring settings were identical. Wavelet gained 185 true occurrences
-and lost 15 recovered by Local minimum. It called 79 more false
-positives. Across the 4,187 occurrences recovered by both, median
-absolute area error fell from 6.39% to 2.86%. <a href="https://mzmine.github.io/mzmine_documentation/latest/module_docs/featdet_resolver_wavelet/wavelet_resolver.html" class="external-link">Wavelet
+and scoring settings were identical. Wavelet matched 596 distinct
+reference compounds in at least one sample and Local minimum matched
+594. Wavelet gained 185 true occurrences and lost 15 recovered by Local
+minimum. It called 79 more false positives. Across the 4,187 occurrences
+recovered by both, median absolute area error fell from 6.39% to 2.86%.
+<a href="https://mzmine.github.io/mzmine_documentation/latest/module_docs/featdet_resolver_wavelet/wavelet_resolver.html" class="external-link">Wavelet
 settings</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/mzmine-resolvers.csv" class="external-link">Paired
 resolver results</a></p>
 <p>eRah used a minimum peak width of 2 seconds. The xcms matched filter
@@ -703,17 +706,17 @@ error was <strong>0.095% [0.041%, 0.197%]</strong>. AMDIS recovered
 extra peaks. Among the other six programs, mzmine GC-EI with the Wavelet
 resolver had the lowest median area error, 2.96% [1.18%, 7.49%], across
 its 4,372 true positives (adjusted R² = 0.982809).</p>
-<p>GNPS/MSHub was the only other tested workflow to return a batch
-component count. It estimated <strong>1,414 components</strong>, a
+<p>GNPS/MSHub estimated <strong>1,414 components</strong>, a
 <strong>41.4% overestimate</strong>. Of those, 342 had no correctly
 matched occurrence. At the level of individual samples it made
 <strong>12,184 false-positive calls</strong> and missed 821 true
-occurrences. The five per-sample workflows produced peak lists or
-aligned features without estimating a common factorisation rank. Their
-sensitivity ranged from <strong>52.5% to 98.5%</strong>, and each made
-between <strong>185 and 11,685 false-positive calls</strong>. The
-published settings and reciprocal-match rule apply to all counts below.
-<a href="#simulation-and-scoring">Benchmark design and scoring</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv" class="external-link">Factor
+occurrences. mzmine returned 854 aligned groups with Wavelet and 768
+with Local minimum, respectively 14.6% and 23.2% below the true compound
+count. The five per-sample workflows detected or grouped peaks within
+individual injections. Their sensitivity ranged from <strong>52.5% to
+98.5%</strong>, and each made between <strong>185 and 11,685
+false-positive calls</strong>. The published settings and
+reciprocal-match rule apply to all counts below. <a href="#simulation-and-scoring">Benchmark design and scoring</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/factor-matches.csv" class="external-link">Factor
 assignments</a></p>
 <table class="table">
 <colgroup>
