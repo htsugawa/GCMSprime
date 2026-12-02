@@ -282,12 +282,6 @@ benchmark16Performance <- function(summary, labels, colour, draw) {
     y <- seq_len(nrow(z))
     graphics::plot(NA, xlim = c(0, 102), ylim = range(y) + c(-.6, .6), yaxt = "n",
       xlab = "Percent", ylab = "", main = "Occurrence recovery")
-    mz <- which(z$method %in% c("mzmine", "mzmine-local-minimum") &
-      is.finite(z$distinct_truth_compounds_matched) & is.finite(z$true_rank))
-    if (length(mz) == 1L)
-      graphics::mtext(sprintf("%s detected %s of %s true compounds", labels[z$method[mz]],
-        format(z$distinct_truth_compounds_matched[mz], big.mark = ","),
-        format(z$true_rank[mz], big.mark = ",")), side = 3, line = .25, cex = .85)
     graphics::grid(nx = NULL, ny = NA, col = "#e5ebee", lty = 1)
     recovery_labels <- unname(labels[z$method])
     ranked <- is.finite(z$estimated_rank) & is.finite(z$true_rank)
