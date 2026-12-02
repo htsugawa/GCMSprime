@@ -106,7 +106,10 @@ it counts the aligned feature groups in the quantification table, or peaks
 for a single sample. These estimates are independent of reference matching.
 \code{rank_exact} is true when the estimated and true counts agree.
 Other workflows can report alignment counts in \code{shared}. A missing
-rank is reported as \code{NA}. Peak calls and recovery are counted per sample.
+rank is reported as \code{NA}. \code{distinct_truth_compounds_matched} counts
+reference compounds with a correct match in at least one sample, giving one
+credit per compound across the entire batch. TP and FP count individual
+sample peaks.
 
 \code{spectral_F1} is the arithmetic mean of within-spectrum ion-support F1
 across correctly matched true occurrences. An ion is present when its positive

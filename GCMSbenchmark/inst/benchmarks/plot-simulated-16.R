@@ -11,6 +11,10 @@ plotBenchmark16 <- function(results, output_dir = results) {
     summary <- summary[summary$method != "mzmine-local-minimum", , drop = FALSE]
   summary <- summary[summary$status == "ok", , drop = FALSE]
   methods <- summary$method
+  # Older benchmark exports also retain the matched compound IDs.
+  if (!"distinct_truth_compounds_matched" %in% names(summary))
+    summary$distinct_truth_compounds_matched <- vapply(methods, function(m)
+      length(unique(matches$truth_id[matches$method == m])), integer(1L))
   hits <- hits[hits$method %in% methods, , drop = FALSE]
   if (!length(methods)) stop("No successful benchmark runs to plot.")
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
@@ -42,9 +46,9 @@ plotBenchmark16 <- function(results, output_dir = results) {
 
   columns <- min(4L, length(methods) + 1L)
   rows <- ceiling((length(methods) + 1L) / columns)
-  draw("simulated-16-area-predictions.png", 600L * columns, 700L * rows, {
+  draw("simulated-16-area-predictions.png", 600L * columns, 735L * rows, {
     graphics::par(mfrow = c(rows, columns), pty = "s", xaxs = "i", yaxs = "i",
-      mar = c(2.9, 1.6, 3.8, 1.0), oma = c(2.7, 3.4, 0.7, 0.5),
+      mar = c(2.9, 1.6, 4.8, 1.0), oma = c(2.7, 3.4, 0.7, 0.5),
       mgp = c(2.15, 0.57, 0), las = 1, tcl = -0.25, cex.axis = 1.2)
     limits <- c(7.5, 10.5)
     ticks <- seq(limits[1L], limits[2L], by = 0.5)
@@ -85,10 +89,15 @@ plotBenchmark16 <- function(results, output_dir = results) {
         panel_title <- sprintf("%s  |  rank %d/%d%s",labels[m],fit_row$estimated_rank,
           fit_row$true_rank,if (isTRUE(fit_row$rank_exact)) " (exact)" else "")
       }
-      graphics::mtext(panel_title, 3, 2.05, font = 2)
+      graphics::mtext(panel_title, 3, 3.45, font = 2)
+      if ("true_rank" %in% names(fit_row) && is.finite(fit_row$true_rank) &&
+          is.finite(fit_row$distinct_truth_compounds_matched))
+        graphics::mtext(sprintf("%s / %s true compounds detected",
+          format(fit_row$distinct_truth_compounds_matched, big.mark = ","),
+          format(fit_row$true_rank, big.mark = ",")), 3, 2.12, cex = .8)
       digits <- if (isTRUE(z$adjusted_R2 > 0.9995)) 6L else 3L
       graphics::mtext(bquote("Adjusted"~R^2==.(fmt(z$adjusted_R2, digits))~~
-        .(sprintf("(%d / %d peaks)", length(x), nrow(truth)))), 3, 0.65, cex = 0.8)
+        .(sprintf("(%d / %d peaks)", length(x), nrow(truth)))), 3, 0.4, cex = 0.8)
     }
     graphics::plot.new()
     graphics::legend("center", bty = "n", cex = 1.27, y.intersp = 1.45,
@@ -273,6 +282,12 @@ benchmark16Performance <- function(summary, labels, colour, draw) {
     y <- seq_len(nrow(z))
     graphics::plot(NA, xlim = c(0, 102), ylim = range(y) + c(-.6, .6), yaxt = "n",
       xlab = "Percent", ylab = "", main = "Occurrence recovery")
+    mz <- which(z$method %in% c("mzmine", "mzmine-local-minimum") &
+      is.finite(z$distinct_truth_compounds_matched) & is.finite(z$true_rank))
+    if (length(mz) == 1L)
+      graphics::mtext(sprintf("%s detected %s of %s true compounds", labels[z$method[mz]],
+        format(z$distinct_truth_compounds_matched[mz], big.mark = ","),
+        format(z$true_rank[mz], big.mark = ",")), side = 3, line = .25, cex = .85)
     graphics::grid(nx = NULL, ny = NA, col = "#e5ebee", lty = 1)
     recovery_labels <- unname(labels[z$method])
     ranked <- is.finite(z$estimated_rank) & is.finite(z$true_rank)

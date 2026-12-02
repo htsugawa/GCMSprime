@@ -228,6 +228,7 @@ score_row <- function(method,fit,truth,pairs,n_samples,true_rank) {
     note=optional(fit$note,""),analysis_s=optional(fit$analysis),
     input_conversion_s=optional(fit$preparation),adapter_elapsed_s=optional(fit$total),
     components=n,shared=optional(fit$shared),true_rank=true_rank,estimated_rank=estimated_rank,
+    distinct_truth_compounds_matched=if (scored && !is.na(true_rank)) length(unique(pairs$truth_id)) else NA_integer_,
     rank_exact=estimated_rank==true_rank,TP=tp,FP=fp,FN=fn,F1=f1,
     TP_cosine_90=if(scored)sum(pairs$spectral_cosine>=.90) else NA_integer_,
     median_abs_rt_error_s=60*metric_median(abs(pairs$rt_error_min)),

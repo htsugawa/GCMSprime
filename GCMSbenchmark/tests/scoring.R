@@ -44,9 +44,19 @@ for (resolver in c("mzmine", "mzmine-local-minimum")) {
   scored <- scoreGCMSbenchmark(aligned, both)$summary
   blind <- scoreGCMSbenchmark(aligned)$summary
   stopifnot(scored$estimated_rank == 5L, scored$TP == 2L,
+            scored$distinct_truth_compounds_matched == 2L, is.na(blind$distinct_truth_compounds_matched),
             identical(scored$rank_exact, FALSE), blind$estimated_rank == 5L,
             is.na(blind$rank_exact))
 }
+second <- f
+second$peaks$sample <- "second"
+repeated <- internal$combine_records(list(f, second), "integrated counts", "component TIC")
+repeated$status <- "ok"
+repeated$message <- ""
+duplicate_batch <- y
+duplicate_batch$methods <- list(test=repeated)
+deduplicated <- scoreGCMSbenchmark(duplicate_batch, both)$summary
+stopifnot(deduplicated$TP == 4L, deduplicated$distinct_truth_compounds_matched == 2L)
 missing_truth <- scoreGCMSbenchmark(y)$summary
 stopifnot(is.na(missing_truth$true_rank),is.na(missing_truth$rank_exact))
 
