@@ -1,5 +1,7 @@
 # MS-DIAL console method file for the 'gcms' command.
-# Written by MS-DIAL 5.5.261105. Every value below is the built-in default.
+# Written by MS-DIAL 5.5.261105. Every value below is the built-in default, except
+# Accuracy type (IsNominal: the simulated masses are unit masses) and Number of threads,
+# which the adapter sets.
 # One 'Key: value' per line. Keys are not case-sensitive, and lines starting with # are ignored.
 # A comment must be on its own line: text after a value is read as part of the value.
 # A key left blank, or deleted, keeps its built-in default.
@@ -28,7 +30,7 @@ Number of threads: 16
 Smoothing method: LinearWeightedMovingAverage
 Smoothing level: 3
 Minimum peak width: 5
-Minimum peak height: 100
+Minimum peak height: 1000
 Average peak width: 30
 Mass slice width: 0.1
 # Peaks whose m/z lies within the tolerance of one of these masses are removed, as the GUI's exclusion mass list does.
